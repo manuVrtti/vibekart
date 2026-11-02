@@ -1,0 +1,28 @@
+"use client";
+import { useEffect, useState } from "react";
+import Link from "next/link";
+import { api } from "@/lib/api-client";
+import { formatRupees } from "@/lib/money";
+
+type Order = { id: number; status: string; total: number; createdAt: string };
+
+export default function OrdersPage() {
+  const [orders, setOrders] = useState<Order[] | null>(null);
+  useEffect(() => {
+    api("/api/me/orders").then((res) => setOrders(res.data?.orders ?? []));
+  }, []);
+
+  if (!orders) return <p>Loading...</p>;
+  return (
+    <div className="space-y-3">
+      <h1 className="text-2xl font-bold">Your orders</h1>
+      {orders.length === 0 && <p>No orders yet.</p>}
+      {orders.map((o) => (
+        <Link key={o.id} href={`/orders/${o.id}`} className="card flex justify-between">
+          <span>Order #{o.id} · {new Date(o.createdAt).toLocaleDateString("en-IN")}</span>
+          <span>{o.status} · {formatRupees(o.total)}</span>
+        </Link>
+      ))}
+    </div>
+  );
+}
