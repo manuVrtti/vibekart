@@ -1,0 +1,234 @@
+// VibeKart database schema.
+// Each "model" is one table. @@map gives the real table name in Postgres.
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model User {
+  id           Int      @id @default(autoincrement())
+  email        String
+  name         String
+  phone        String?
+  passwordHash String   @map("password_hash")
+  role         String   @default("customer") // customer | seller | admin
+  plan         String   @default("free") // free | pro
+  createdAt    DateTime @default(now()) @map("created_at")
+
+  seller    Seller?
+  reviews   Review[]
+  addresses Address[]
+  cartItems CartItem[]
+  uploads   Upload[]
+
+  @@map("users")
+}
+
+model Seller {
+  id        Int       @id @default(autoincrement())
+  userId    Int       @unique @map("user_id")
+  storeName String    @map("store_name")
+  pan       String
+  gstin     String
+  user      User      @relation(fields: [userId], references: [id])
+  products  Product[]
+
+  @@map("sellers")
+}
+
+model Product {
+  id          Int      @id @default(autoincrement())
+  sellerId    Int      @map("seller_id")
+  name        String
+  description String
+  category    String
+  price       Float
+  mrp         Float
+  stock       Int      @default(0)
+  imageUrl    String   @map("image_url")
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @default(now()) @updatedAt @map("updated_at")
+
+  seller    Seller     @relation(fields: [sellerId], references: [id])
+  reviews   Review[]
+  cartItems CartItem[]
+
+  @@map("products")
+}
+
+model Review {
+  id        Int      @id @default(autoincrement())
+  productId Int      @map("product_id")
+  userId    Int      @map("user_id")
+  rating    Int
+  body      String
+  createdAt DateTime @default(now()) @map("created_at")
+
+  product Product @relation(fields: [productId], references: [id])
+  user    User    @relation(fields: [userId], references: [id])
+
+  @@map("reviews")
+}
+
+model CartItem {
+  id        Int @id @default(autoincrement())
+  userId    Int @map("user_id")
+  productId Int @map("product_id")
+  qty       Int
+
+  user    User    @relation(fields: [userId], references: [id])
+  product Product @relation(fields: [productId], references: [id])
+
+  @@unique([userId, productId])
+  @@map("cart_items")
+}
+
+model Order {
+  id              Int      @id @default(autoincrement())
+  userId          Int      @map("user_id")
+  status          String   @default("pending") // pending | paid | refunded | cancelled
+  subtotal        Float
+  discount        Float    @default(0)
+  total           Float
+  couponCode      String?  @map("coupon_code")
+  addressId       Int?     @map("address_id")
+  razorpayOrderId String?  @map("razorpay_order_id")
+  createdAt       DateTime @default(now()) @map("created_at")
+
+  items    OrderItem[]
+  payments Payment[]
+  refunds  Refund[]
+
+  @@map("orders")
+}
+
+model OrderItem {
+  id        Int    @id @default(autoincrement())
+  orderId   Int    @map("order_id")
+  productId Int    @map("product_id")
+  name      String
+  price     Float
+  qty       Int
+
+  order Order @relation(fields: [orderId], references: [id])
+
+  @@map("order_items")
+}
+
+model Payment {
+  id                Int      @id @default(autoincrement())
+  orderId           Int      @map("order_id")
+  razorpayPaymentId String   @map("razorpay_payment_id")
+  amount            Float
+  status            String
+  createdAt         DateTime @default(now()) @map("created_at")
+
+  order Order @relation(fields: [orderId], references: [id])
+
+  @@map("payments")
+}
+
+model Refund {
+  id               Int      @id @default(autoincrement())
+  orderId          Int      @map("order_id")
+  amount           Float
+  razorpayRefundId String   @map("razorpay_refund_id")
+  createdAt        DateTime @default(now()) @map("created_at")
+
+  order Order @relation(fields: [orderId], references: [id])
+
+  @@map("refunds")
+}
+
+model Coupon {
+  code       String  @id
+  percentOff Int     @default(0) @map("percent_off")
+  flatOff    Float   @default(0) @map("flat_off")
+  active     Boolean @default(true)
+
+  @@map("coupons")
+}
+
+model Sale {
+  id       Int      @id @default(autoincrement())
+  name     String
+  startsAt DateTime @map("starts_at")
+  endsAt   DateTime @map("ends_at")
+
+  @@map("sales")
+}
+
+model Address {
+  id      Int    @id @default(autoincrement())
+  userId  Int    @map("user_id")
+  name    String
+  line1   String
+  city    String
+  state   String
+  pincode String
+  phone   String
+
+  user User @relation(fields: [userId], references: [id])
+
+  @@map("addresses")
+}
+
+model ApiKey {
+  id          Int     @id @default(autoincrement())
+  partnerName String  @map("partner_name")
+  key         String  @unique
+  active      Boolean @default(true)
+
+  @@map("api_keys")
+}
+
+model PolicyDoc {
+  id    Int    @id @default(autoincrement())
+  slug  String @unique
+  title String
+  body  String
+
+  @@map("policy_docs")
+}
+
+model Otp {
+  id        Int      @id @default(autoincrement())
+  phone     String
+  code      String
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@map("otps")
+}
+
+model ResetToken {
+  id        Int      @id @default(autoincrement())
+  email     String
+  token     String   @unique
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@map("reset_tokens")
+}
+
+model Upload {
+  id        Int      @id @default(autoincrement())
+  userId    Int      @map("user_id")
+  bucket    String
+  path      String
+  createdAt DateTime @default(now()) @map("created_at")
+
+  user User @relation(fields: [userId], references: [id])
+
+  @@map("uploads")
+}
+
+model Setting {
+  key   String @id
+  value String
+
+  @@map("settings")
+}

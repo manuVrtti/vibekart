@@ -1,0 +1,4 @@
+# Keep line endings the same on every computer, so patches apply cleanly.
+* text=auto eol=lf
+*.png binary
+*.pdf binary

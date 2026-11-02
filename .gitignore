@@ -1,0 +1,24 @@
+# dependencies
+/node_modules
+
+# next.js build output
+/.next/
+/out/
+
+# generated Prisma client
+/src/generated/
+
+# local env files
+.env*.local
+
+# VibeKart local state (score history, mock state, storage, logs)
+/.vibekart/
+/storage/
+/logs/
+
+# misc
+.DS_Store
+*.tsbuildinfo
+next-env.d.ts
+/test-results/
+/playwright-report/

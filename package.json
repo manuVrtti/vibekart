@@ -1,0 +1,49 @@
+{
+  "name": "vibekart",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "postinstall": "prisma generate",
+    "db:migrate": "prisma migrate deploy",
+    "db:seed": "tsx prisma/seed.ts",
+    "mocks": "tsx mocks/server.ts",
+    "check": "tsx checks/run-all.ts",
+    "check:day1": "tsx checks/run-all.ts --day 1",
+    "check:day2": "tsx checks/run-all.ts --day 2",
+    "check:day3": "tsx checks/run-all.ts --day 3",
+    "attack:day01-find-key": "tsx attacks/day01-find-key.ts",
+    "attack:day02-apply-ai-patch": "tsx attacks/day02-apply-ai-patch.ts",
+    "attack:day03-reproduce-bugs": "tsx attacks/day03-reproduce-bugs.ts"
+  },
+  "dependencies": {
+    "@prisma/adapter-pg": "^7.10.1",
+    "@prisma/client": "^7.10.1",
+    "dotenv": "^18.0.10",
+    "jose": "^6.3.0",
+    "next": "^16.5.0",
+    "pg": "^8.23.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "^4.3.5",
+    "@types/node": "^22.20.7",
+    "@types/pg": "^8.23.1",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "prisma": "^7.10.1",
+    "tailwindcss": "^4.3.5",
+    "tsx": "^4.23.15",
+    "typescript": "^5.9.3"
+  },
+  "overrides": {
+    "effect": "^3.22.1"
+  },
+  "engines": {
+    "node": ">=22.12"
+  }
+}
