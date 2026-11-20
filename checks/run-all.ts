@@ -1,0 +1,40 @@
+// npm run check            runs every day's checks and prints your hardening score
+// npm run check:dayN       (same file with --day N) runs one day only
+import { preflight, runDay, type DayCheck, type ItemResult } from "./lib/runner";
+import { computeScore, readHistory, saveScore } from "./lib/score";
+import day01 from "./day01";
+import day02 from "./day02";
+import day03 from "./day03";
+
+const DAYS: DayCheck[] = [day01, day02, day03];
+
+async function main() {
+  const dayArg = process.argv.indexOf("--day");
+  const onlyDay = dayArg > -1 ? Number(process.argv[dayArg + 1]) : null;
+
+  await preflight();
+
+  if (onlyDay) {
+    const check = DAYS.find((d) => d.day === onlyDay);
+    if (!check) {
+      console.log(`There is no check for day ${onlyDay} yet.`);
+      process.exit(1);
+    }
+    const results = await runDay(check);
+    process.exit(results.every((r) => r.manual || r.pass) ? 0 : 1);
+  }
+
+  const results: ItemResult[] = [];
+  for (const check of DAYS) results.push(...(await runDay(check)));
+
+  const firstRun = readHistory().length === 0;
+  const entry = computeScore(results);
+  saveScore(entry);
+
+  console.log(`\x1b[1mHardening score: ${entry.score}/100\x1b[0m  (${entry.passed} of ${entry.total} automatic checks pass)`);
+  if (entry.manualConfirmed) console.log(`You also confirmed ${entry.manualConfirmed} MANUAL item(s); they are not part of the score.`);
+  console.log(firstRun ? "Baseline score recorded in .vibekart/score-history.json. This is your Day 0 starting point." : "Saved to .vibekart/score-history.json.");
+  process.exit(0);
+}
+
+main();
