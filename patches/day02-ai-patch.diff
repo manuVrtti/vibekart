@@ -1,0 +1,39 @@
+diff --git a/package.json b/package.json
+index 9b64f4a..039d3e3 100644
+--- a/package.json
++++ b/package.json
+@@ -27,6 +27,7 @@
+     "pg": "^8.23.1",
+     "react": "^19.3.1",
+     "react-dom": "^19.3.1",
++    "request": "^2.88.2",
+     "zod": "^4.6.7"
+   },
+   "devDependencies": {
+diff --git a/src/app/api/seller/products/[id]/route.ts b/src/app/api/seller/products/[id]/route.ts
+index a9ddb1c..7b73b45 100644
+--- a/src/app/api/seller/products/[id]/route.ts
++++ b/src/app/api/seller/products/[id]/route.ts
+@@ -4,9 +4,6 @@ import { requireSeller } from "@/lib/auth";
+ 
+ // Updates price, stock or name of one product.
+ export async function PATCH(req: Request, { params }: { params: Promise<{ id: string }> }) {
+-  const seller = await requireSeller(req);
+-  if (!seller) return NextResponse.json({ error: "Sellers only" }, { status: 401 });
+-
+   const { id } = await params;
+   const { name, price, mrp, stock } = await req.json();
+   const product = await prisma.product.update({
+diff --git a/src/app/api/seller/products/route.ts b/src/app/api/seller/products/route.ts
+index 7bb59cb..2c08705 100644
+--- a/src/app/api/seller/products/route.ts
++++ b/src/app/api/seller/products/route.ts
+@@ -8,7 +8,7 @@ export async function GET(req: Request) {
+   if (!seller) return NextResponse.json({ error: "Sellers only" }, { status: 401 });
+   const products = await prisma.product.findMany({
+     where: { sellerId: seller.id },
+-    orderBy: { createdAt: "asc" },
++    orderBy: { createdAt: "desc" },
+     take: 50,
+   });
+   return NextResponse.json({ products });

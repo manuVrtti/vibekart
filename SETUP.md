@@ -1,0 +1,119 @@
+# Day 0 setup
+
+About 30 minutes. At the end you will have VibeKart running on your laptop, a live copy on the internet, and your starting hardening score.
+
+Everything here is free. You only install **Node.js** and **Git**.
+
+## 1. Install Node.js and Git
+
+- **Node.js 22 LTS** (22.12 or newer) from https://nodejs.org. Check it in a terminal: `node -v`
+- **Git** from https://git-scm.com. Check it: `git --version`
+
+On Windows, use PowerShell or Git Bash. The commands below are the same in both, except `cp`: in PowerShell, `cp` also works, so you can type it exactly as shown.
+
+## 2. Create free accounts
+
+- **GitHub** (https://github.com): your code lives here.
+- **Neon** (https://neon.tech): your Postgres database.
+- **Vercel** (https://vercel.com): sign up with your GitHub account. It puts your app online.
+
+Razorpay isn't needed. VibeKart comes with a fake Razorpay. If you want to try the real test-mode checkout later, see "Real Razorpay test mode" at the end.
+
+## 3. Fork and clone
+
+1. On the VibeKart GitHub page, click **Fork**. You now have your own copy.
+2. Clone **your** fork and install:
+
+```
+git clone https://github.com/<your-username>/vibekart.git
+cd vibekart
+npm install
+```
+
+## 4. Create the database (Neon)
+
+1. In Neon, create a project. For **Region**, pick **AWS Asia Pacific (Singapore)**, the closest to India.
+2. Open **Dashboard → Connect**. Turn **Connection pooling off** and copy the connection string. This is your **direct** string.
+3. Turn **Connection pooling on** and copy the string again (its host contains `-pooler`). Keep this **pooled** string for Vercel in step 7.
+4. Go to **Branches → New branch**, name it `staging`, and copy its connection string (pooling off). You will use it on Day 11.
+
+## 5. Your settings file
+
+```
+cp .env.example .env.local
+```
+
+Open `.env.local` and fill in:
+
+| Setting | Value |
+|---|---|
+| `DATABASE_URL` | the **direct** string from step 4.2 |
+| `DIRECT_URL` | the same **direct** string |
+| `STAGING_DATABASE_URL` | the `staging` branch string from step 4.4 |
+| `AUTH_SECRET` | a long random string. Make one with: `node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"` |
+| `CRON_SECRET` | another random string (same command) |
+
+`.env.local` stays on your computer. Git ignores it.
+
+## 6. Fill the database and start the app
+
+```
+npm run db:migrate
+npm run db:seed
+```
+
+The seed adds 50,000 fake products, so it takes a minute or two. Then open **two terminals** in the project folder:
+
+```
+npm run mocks
+```
+
+```
+npm run dev
+```
+
+Open http://localhost:3000 and log in as `usera@vibekart.test` / `UserA@123`. Add something to the cart and check out with the coupon `WELCOME10`. The mock console at http://localhost:4000/console shows the emails VibeKart "sent".
+
+## 7. Deploy to Vercel
+
+1. In Vercel, click **Add New → Project** and import your `vibekart` fork.
+2. Before you click Deploy, open **Environment Variables** and add:
+   - `DATABASE_URL`: the **pooled** string from step 4.3 (serverless apps need pooling)
+   - `DIRECT_URL`: the **direct** string
+   - `AUTH_SECRET` and `CRON_SECRET`: **new** random values, different from your laptop's
+   - `APP_URL`: leave it for now; set it to your live URL after the first deploy
+3. Click **Deploy**. The database already has its tables because you ran `npm run db:migrate` in step 6. Always run migrations **before** the new code goes live.
+4. Open the live URL and check that the home page and a product page load. **Check the live site after every deploy.**
+5. Copy the live URL into `.env.local` as `DEPLOY_URL=https://<your-app>.vercel.app`.
+
+The live site has no mock services: they run only on your laptop. On the live site you can browse, search and log in. Checkout, emails and the assistant work on your laptop (`npm run dev` + `npm run mocks`). That's expected.
+
+## 8. Your first check
+
+Keep `npm run mocks` and `npm run dev` running, and in a third terminal:
+
+```
+npm run check
+```
+
+You will see a wall of red. The number at the bottom is your **starting hardening score**, usually around 5/100. It's saved in `.vibekart/score-history.json`.
+
+## 9. Before Day 1
+
+Write down three things in an app you have built before that you are **not sure about** (for example "where my API key lives" or "what happens if two people buy at once"). You will tick them off during the course.
+
+---
+
+### Real Razorpay test mode (optional)
+
+1. Create a Razorpay account, switch the dashboard to **Test mode** and create API keys.
+2. In `.env.local`, set `NEXT_PUBLIC_PAYMENTS_MODE=razorpay-test`, `RAZORPAY_API_BASE=https://api.razorpay.com`, `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET` and `NEXT_PUBLIC_RAZORPAY_KEY_ID`.
+3. Pay with Razorpay's test cards. No real money moves.
+
+Switch back to `mock` before you run the checks: they use the fake Razorpay so every learner gets the same result.
+
+### Troubleshooting
+
+- **`npm install` complains about the Node version:** install Node 22.12 or newer.
+- **"Can't reach database server":** check the strings in `.env.local`, including `?sslmode=require` at the end. Neon pauses idle databases, so the first request can take a few seconds.
+- **The check says the app or mocks are not running:** start `npm run dev` and `npm run mocks` in their own terminals and leave them open.
