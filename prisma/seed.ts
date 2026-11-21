@@ -23,6 +23,7 @@ const USERS = [
   { id: 11, email: "eval5@vibekart.test", name: "Eval Five", password: "Eval@123", role: "customer", phone: "9876500011", plan: "pro" },
   { id: 12, email: "checker@vibekart.test", name: "Chetan Checker", password: "Checker@123", role: "customer", phone: "9876500012" },
   { id: 13, email: "seller2@vibekart.test", name: "Sara Seller", password: "Seller2@123", role: "seller", phone: "9000000013" },
+  { id: 14, email: "reset@vibekart.test", name: "Rita Reset", password: "Reset@123", role: "customer", phone: "9876500014" },
 ];
 
 const SELLERS = [
