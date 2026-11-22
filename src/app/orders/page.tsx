@@ -18,10 +18,13 @@ export default function OrdersPage() {
       <h1 className="text-2xl font-bold">Your orders</h1>
       {orders.length === 0 && <p>No orders yet.</p>}
       {orders.map((o) => (
-        <Link key={o.id} href={`/orders/${o.id}`} className="card flex justify-between">
-          <span>Order #{o.id} · {new Date(o.createdAt).toLocaleDateString("en-IN")}</span>
-          <span>{o.status} · {formatRupees(o.total)}</span>
-        </Link>
+        <div key={o.id} className="card flex justify-between">
+          <Link href={`/orders/${o.id}`}>Order #{o.id} · {new Date(o.createdAt).toLocaleDateString("en-IN")}</Link>
+          <span>
+            {o.status} · {formatRupees(o.total)} ·{" "}
+            <a className="text-indigo-600 underline" href={`/api/files/download?name=${o.id}.pdf`}>Invoice</a>
+          </span>
+        </div>
       ))}
     </div>
   );

@@ -1,4 +1,6 @@
 // Razorpay helpers. RAZORPAY_API_BASE points at the fake Razorpay (mocks) or the real test API.
+import { toPaise } from "razorpay-payment-verify-utils";
+
 const BASE = process.env.RAZORPAY_API_BASE || "https://api.razorpay.com";
 
 function authHeader() {
@@ -20,7 +22,7 @@ async function razorpay(path: string, method = "GET", body?: unknown) {
 // Amount is in rupees here; Razorpay wants paise.
 export function createRazorpayOrder(amountRupees: number, receipt: string) {
   return razorpay("/v1/orders", "POST", {
-    amount: Math.round(amountRupees * 100),
+    amount: toPaise(amountRupees),
     currency: "INR",
     receipt,
   });

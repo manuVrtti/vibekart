@@ -17,7 +17,8 @@ export default function LoginPage() {
     const data = await res.json();
     if (!res.ok) return setError(data.error);
     saveLogin(data.token, data.user);
-    window.location.href = new URLSearchParams(window.location.search).get("next") || "/";
+    const next = new URLSearchParams(window.location.search).get("next") || "/";
+    window.location.href = `/auth/continue?next=${encodeURIComponent(next)}`;
   }
 
   return (

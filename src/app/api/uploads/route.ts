@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
 import { requireSeller } from "@/lib/auth";
 import { saveFile, publicUrl } from "@/lib/storage";
+import { makeThumbnail } from "@/lib/thumbs";
 
 // Uploads a product image (form field "file") for product "productId".
 export async function POST(req: Request) {
@@ -15,6 +16,7 @@ export async function POST(req: Request) {
 
   const filePath = `products/${Date.now()}-${file.name}`;
   await saveFile("public", filePath, Buffer.from(await file.arrayBuffer()));
+  await makeThumbnail(filePath);
   if (productId) await prisma.product.update({ where: { id: productId }, data: { imageUrl: publicUrl(filePath) } });
   return NextResponse.json({ url: publicUrl(filePath) }, { status: 201 });
 }
