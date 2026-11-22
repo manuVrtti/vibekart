@@ -39,6 +39,12 @@ export default function SellerPage() {
     load();
   }
 
+  async function importFromLink(productId: number, url: string) {
+    const res = await api("/api/uploads/from-url", { method: "POST", body: { url, productId } });
+    setMessage(res.ok ? "Image imported" : res.data?.error);
+    load();
+  }
+
   return (
     <div className="space-y-4">
       <h1 className="text-2xl font-bold">Seller dashboard</h1>
@@ -63,6 +69,11 @@ export default function SellerPage() {
             onBlur={(e) => updatePrice(p.id, Number(e.target.value))}
           />
           <input type="file" onChange={(e) => e.target.files?.[0] && upload(p.id, e.target.files[0])} />
+          <input
+            className="input w-48"
+            placeholder="or paste an image link"
+            onKeyDown={(e) => e.key === "Enter" && importFromLink(p.id, e.currentTarget.value)}
+          />
         </div>
       ))}
     </div>

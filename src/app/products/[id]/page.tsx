@@ -29,7 +29,7 @@ export default async function ProductPage({ params }: { params: Promise<{ id: st
         {product.reviews.map((r) => (
           <div key={r.id} className="card">
             <div>{"★".repeat(r.rating)} · {r.user.name}</div>
-            <p>{r.body}</p>
+            <p dangerouslySetInnerHTML={{ __html: r.body }} />
           </div>
         ))}
         <ReviewForm productId={product.id} />
