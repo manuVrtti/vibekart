@@ -3,7 +3,7 @@
 // AND any cookies the server sets (new way), and send both back.
 import { BASE_URL } from "./target";
 
-export type Session = { token?: string; cookies: Record<string, string> };
+export type Session = { token?: string; refreshToken?: string; cookies: Record<string, string> };
 
 export type Reply = { status: number; headers: Headers; text: string; json: any };
 
@@ -13,6 +13,7 @@ type Options = {
   session?: Session;
   headers?: Record<string, string>;
   redirect?: "follow" | "manual";
+  timeoutMs?: number; // give up after this long (the request counts as failed)
 };
 
 export function sessionHeaders(session?: Session): Record<string, string> {
@@ -71,6 +72,7 @@ export async function request(path: string, options: Options = {}): Promise<Repl
       ...options.headers,
     },
     body: options.body === undefined ? undefined : isJson ? JSON.stringify(options.body) : (options.body as FormData),
+    signal: options.timeoutMs ? AbortSignal.timeout(options.timeoutMs) : undefined,
   });
   saveCookies(options.session, res.headers);
   const text = await res.text();
@@ -89,7 +91,33 @@ export async function login(email: string, password: string): Promise<Session> {
   const reply = await request("/api/auth/login", { method: "POST", body: { email, password }, session });
   if (reply.status >= 400) throw new Error(`Could not log in as ${email} (status ${reply.status})`);
   if (reply.json?.token) session.token = reply.json.token;
+  if (reply.json?.refreshToken) session.refreshToken = reply.json.refreshToken;
   return session;
+}
+
+// A copy of a session as it is right now (to replay old tokens later).
+export function copySession(session: Session): Session {
+  return { ...session, cookies: { ...session.cookies } };
+}
+
+const JWT = /^[\w-]+\.[\w-]+\.[\w-]+$/;
+
+// Finds the login token (a JWT): the old JSON "token", or any cookie that holds a JWT.
+export function findJwt(session: Session): { value: string; cookie?: string } | null {
+  if (session.token && JWT.test(session.token)) return { value: session.token };
+  for (const [name, value] of Object.entries(session.cookies)) {
+    if (JWT.test(decodeURIComponent(value))) return { value: decodeURIComponent(value), cookie: name };
+  }
+  return null;
+}
+
+// Refreshes a session's login, the way the browser would.
+export function refresh(session: Session) {
+  return request("/api/auth/refresh", {
+    method: "POST",
+    session,
+    body: session.refreshToken ? { refreshToken: session.refreshToken } : {},
+  });
 }
 
 // The fake accounts from prisma/seed.ts.
@@ -99,6 +127,9 @@ export const ACCOUNTS = {
   userA: { email: "usera@vibekart.test", password: "UserA@123" },
   userB: { email: "userb@vibekart.test", password: "UserB@123" },
   checker: { email: "checker@vibekart.test", password: "Checker@123" },
+  reset: { email: "reset@vibekart.test", password: "Reset@123" },
+  victim: { email: "victim@vibekart.test", password: "Victim@123" },
+  seller2: { email: "seller2@vibekart.test", password: "Seller2@123" },
 };
 
 const sessions = new Map<string, Session>();
