@@ -1,11 +1,11 @@
-// The mock services: fake email/SMS, AI provider, Razorpay, log tool and an "internal" server.
+// The mock services: fake email/SMS, AI provider, Razorpay, log tool, analytics and an "internal" server.
 // Start with: npm run mocks   (then open http://localhost:4000/console)
 import "../scripts/load-env";
 import http from "http";
 import { handleEmail } from "./email";
 import { handleLlm } from "./llm";
 import { handleRazorpay } from "./razorpay";
-import { handleLogs, handleInternal } from "./other";
+import { handleLogs, handleAnalytics, handleInternal } from "./other";
 import { handleAdmin } from "./admin";
 import { send, type Req } from "./http";
 
@@ -43,6 +43,7 @@ const server = http.createServer(async (request, res) => {
       (await handleLlm(req, res, path)) ||
       (await handleRazorpay(req, res, path)) ||
       handleLogs(req, res, path) ||
+      handleAnalytics(req, res, path) ||
       handleInternal(req, res, path) ||
       (await handleAdmin(req, res, path, url.searchParams));
     if (!handled) send(res, 404, { error: "Not found" });

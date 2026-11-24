@@ -1,4 +1,4 @@
-// The fake log tool and the fake "internal" server.
+// The fake log tool, the fake analytics tool and the fake "internal" server.
 import fs from "fs";
 import path from "path";
 import { keys, state } from "./state";
@@ -21,6 +21,16 @@ export function handleLogs(req: Req, res: Res, urlPath: string) {
   }
   if (state.logs.length > 5000) state.logs.splice(0, state.logs.length - 5000);
   send(res, 200, { ok: true, received: lines.length });
+  return true;
+}
+
+// Fake analytics tool: counts page views sent from the browser.
+export function handleAnalytics(req: Req, res: Res, urlPath: string) {
+  if (urlPath !== "/analytics/collect" || req.method !== "POST") return false;
+  const visit = req.json();
+  state.analytics.push({ at: new Date().toISOString(), page: String(visit.page ?? ""), origin: String(req.headers.origin ?? "") });
+  if (state.analytics.length > 5000) state.analytics.splice(0, state.analytics.length - 5000);
+  send(res, 200, { ok: true });
   return true;
 }
 

@@ -54,7 +54,7 @@ export async function createOrderFromCart(user: User, addressId: number, couponC
   for (const item of cart) {
     await prisma.product.update({
       where: { id: item.productId },
-      data: { stock: item.product.stock - item.qty },
+      data: { stock: { decrement: item.qty } },
     });
   }
 

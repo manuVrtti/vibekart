@@ -65,6 +65,7 @@ export const state = {
     refunds: [] as { id: string; payment_id: string; amount: number; at: string }[],
   },
   logs: [] as { at: string; line: string }[],
+  analytics: [] as { at: string; page: string; origin: string }[],
 };
 
 let counter = 1;
