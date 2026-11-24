@@ -1,5 +1,13 @@
 import { NextResponse } from "next/server";
-import { prisma } from "@/lib/db";
+import { PrismaClient } from "@/generated/prisma/client";
+import { PrismaPg } from "@prisma/adapter-pg";
+
+// The product list is our busiest page, so each request gets its own direct
+// connection and never waits behind other queries.
+function productsDb() {
+  const connectionString = process.env.DIRECT_URL || process.env.DATABASE_URL;
+  return new PrismaClient({ adapter: new PrismaPg({ connectionString }) });
+}
 
 // Lists products, newest first. ?page=1&limit=24
 export async function GET(req: Request) {
@@ -7,6 +15,7 @@ export async function GET(req: Request) {
   const page = Number(url.searchParams.get("page") || 1);
   const limit = Number(url.searchParams.get("limit") || 24);
   const category = url.searchParams.get("category");
+  const prisma = productsDb();
 
   const products = await prisma.product.findMany({
     where: category ? { category } : {},
