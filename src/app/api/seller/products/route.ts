@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
 import { requireSeller } from "@/lib/auth";
+import { cleanName } from "@/lib/text";
 
 // The seller's own products, newest first.
 export async function GET(req: Request) {
@@ -23,7 +24,7 @@ export async function POST(req: Request) {
   const product = await prisma.product.create({
     data: {
       sellerId: seller.id,
-      name,
+      name: cleanName(name),
       description: description || "",
       category: category || "Other",
       price: Number(price),
