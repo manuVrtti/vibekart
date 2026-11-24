@@ -35,6 +35,9 @@ export async function handleAdmin(req: Req, res: Res, path: string, query: URLSe
     const result = await capturePayment(order_id, webhook !== false);
     if (result) send(res, 200, result);
     else send(res, 404, { error: "Unknown order" });
+  } else if (path === "/__admin/analytics") {
+    const since = query.get("since") ?? "";
+    send(res, 200, { visits: state.analytics.filter((v) => v.at >= since) });
   } else if (path === "/__admin/logs") {
     const since = query.get("since") ?? "";
     send(res, 200, { lines: state.logs.filter((l) => l.at >= since) });

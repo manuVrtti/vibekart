@@ -150,6 +150,9 @@ async function main() {
       { id: 2, userId: 4, name: "Bilal Khan", line1: "45 Linking Road", city: "Mumbai", state: "Maharashtra", pincode: "400050", phone: "9876500002" },
       { id: 3, userId: 12, name: "Chetan Checker", line1: "7 Park Street", city: "Kolkata", state: "West Bengal", pincode: "700016", phone: "9876500012" },
       { id: 4, userId: 6, name: "Deepa Delete", line1: "3 Ring Road", city: "Delhi", state: "Delhi", pincode: "110001", phone: "9876500006" },
+      ...[7, 8, 9, 10, 11].map((userId, i) => ({
+        id: 5 + i, userId, name: `Eval User ${i + 1}`, line1: `${10 + i} Test Lane`, city: "Pune", state: "Maharashtra", pincode: "411001", phone: `98765000${String(userId).padStart(2, "0")}`,
+      })),
     ],
   });
 
