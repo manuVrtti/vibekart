@@ -130,6 +130,11 @@ export const ACCOUNTS = {
   reset: { email: "reset@vibekart.test", password: "Reset@123" },
   victim: { email: "victim@vibekart.test", password: "Victim@123" },
   seller2: { email: "seller2@vibekart.test", password: "Seller2@123" },
+  eval1: { email: "eval1@vibekart.test", password: "Eval@123" },
+  eval2: { email: "eval2@vibekart.test", password: "Eval@123" },
+  eval3: { email: "eval3@vibekart.test", password: "Eval@123" },
+  eval4: { email: "eval4@vibekart.test", password: "Eval@123" },
+  eval5: { email: "eval5@vibekart.test", password: "Eval@123" },
 };
 
 const sessions = new Map<string, Session>();
