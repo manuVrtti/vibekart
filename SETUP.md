@@ -30,6 +30,12 @@ cd vibekart
 npm install
 ```
 
+Some checks (Days 11, 17 and 19) use a headless browser. Download it once:
+
+```
+npx playwright install chromium
+```
+
 ## 4. Create the database (Neon)
 
 1. In Neon, create a project. For **Region**, pick **AWS Asia Pacific (Singapore)**, the closest to India.

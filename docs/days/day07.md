@@ -71,7 +71,7 @@ Lab check:
 
 ## What the check expects
 
-- **HTTPS:** a request with `x-forwarded-proto: http` (that's how Vercel tells the app the visitor used plain HTTP) gets a redirect (308) to `https://...`; an HTTPS request gets `Strict-Transport-Security`.
+- **HTTPS:** a request with `x-forwarded-proto: http` (that's how Vercel tells the app the visitor used plain HTTP) and the host `www.vibekart.example` gets a redirect (308) to `https://...`; an HTTPS request gets `Strict-Transport-Security`. Skip the redirect for `localhost`: your laptop has no HTTPS, and `npm run dev` marks every request as `http`.
 - **PAN:** no value in any `sellers` column whose name contains `pan` looks like a PAN (`ABCDE1234F`). Keep the encryption key in an environment variable (for example `PAN_ENCRYPTION_KEY`), never in the code or the database.
 - **Audit log:** a table whose name contains `audit` with columns for actor, action, target, IP and time. The check places and pays a small order, refunds it as the admin, and expects one more row.
 - **Uploads:** a 6 MB image gets **413**; an SVG with a script gets a 4xx.
