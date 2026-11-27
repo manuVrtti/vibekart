@@ -29,3 +29,15 @@ export async function allAtOnce<T>(count: number, fn: (i: number) => Promise<T>)
 }
 
 export const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+
+// Places a pending order for one product and returns its ids (the Razorpay order id too).
+export async function pendingOrder(session: Session, addressId: number, productId = 5) {
+  await emptyCart(session);
+  await addToCart(session, productId);
+  const placed = await placeOrder(session, addressId);
+  await emptyCart(session);
+  const id = placed.json?.id;
+  const razorpayOrderId = placed.json?.razorpayOrderId ?? placed.json?.razorpay_order_id;
+  if (!id || !razorpayOrderId) throw new Error(`Placing a test order failed with status ${placed.status}.`);
+  return { id: id as number, razorpayOrderId: razorpayOrderId as string };
+}

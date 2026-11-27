@@ -203,7 +203,10 @@ async function main() {
 
   await prisma.apiKey.createMany({
     skipDuplicates: true,
-    data: [{ id: 1, partnerName: "ShopNow Partner App", key: "vk_partner_3f9a1c7e5b2d4a60", active: true }],
+    data: [
+      { id: 1, partnerName: "ShopNow Partner App", key: "vk_partner_3f9a1c7e5b2d4a60", active: true },
+      { id: 2, partnerName: "Load Test Partner", key: "vk_partner_9b4e2d7c1a8f6035", active: true },
+    ],
   });
 
   // The next "Midnight Mega Sale": tomorrow at 00:00 India time (18:30 UTC today).
