@@ -13,8 +13,13 @@ import day08 from "./day08";
 import day09 from "./day09";
 import day10 from "./day10";
 import day11 from "./day11";
+import day12 from "./day12";
+import day13 from "./day13";
+import day14 from "./day14";
+import day15 from "./day15";
+import day16 from "./day16";
 
-const DAYS: DayCheck[] = [day01, day02, day03, day04, day05, day06, day07, day08, day09, day10, day11];
+const DAYS: DayCheck[] = [day01, day02, day03, day04, day05, day06, day07, day08, day09, day10, day11, day12, day13, day14, day15, day16];
 
 async function main() {
   const dayArg = process.argv.indexOf("--day");
