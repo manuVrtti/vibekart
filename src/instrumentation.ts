@@ -4,7 +4,13 @@ export async function register() {
   const { runDailyDigest } = await import("./lib/cron");
 
   const EVERY_HOUR = 60 * 60 * 1000;
-  setInterval(() => {
+  const digest = setInterval(() => {
     runDailyDigest().catch((err) => console.error("Daily digest failed", err));
   }, EVERY_HOUR);
+
+  // Clean shutdown: stop the scheduled jobs and exit when the host stops the server.
+  process.on("SIGTERM", () => {
+    clearInterval(digest);
+    process.exit(0);
+  });
 }

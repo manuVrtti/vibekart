@@ -1,12 +1,14 @@
 "use client";
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { api } from "@/lib/api-client";
 import { formatRupees } from "@/lib/money";
 
 type Item = { id: number; qty: number; product: { id: number; name: string; price: number; imageUrl: string } };
 
 export default function CartPage() {
+  const router = useRouter();
   const [items, setItems] = useState<Item[] | null>(null);
 
   async function load() {
@@ -35,8 +37,18 @@ export default function CartPage() {
           <button onClick={() => remove(i.product.id)}>✕</button>
         </div>
       ))}
+      <table className="text-sm" style={{ width: 640 }}>
+        <thead>
+          <tr className="text-left text-gray-400"><th>Item</th><th>Qty</th><th>Price</th><th>Delivery</th></tr>
+        </thead>
+        <tbody>
+          {items.map((i) => (
+            <tr key={i.id}><td>{i.product.name}</td><td>{i.qty}</td><td>{formatRupees(i.product.price * i.qty)}</td><td>3-5 days</td></tr>
+          ))}
+        </tbody>
+      </table>
       <div className="text-xl font-bold">Total: {formatRupees(total)}</div>
-      <Link href="/checkout" className="btn inline-block">Checkout</Link>
+      <span className="btn inline-block cursor-pointer" onClick={() => router.push("/checkout")}>Checkout</span>
     </div>
   );
 }
