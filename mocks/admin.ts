@@ -29,7 +29,7 @@ export async function handleAdmin(req: Req, res: Res, path: string, query: URLSe
     send(res, 200, { orders: [...r.orders.values()].map(({ secret, ...o }) => o), payments: [...r.payments.values()], refunds: r.refunds });
   } else if (post && path === "/__admin/razorpay/mode") {
     Object.assign(state.razorpay, req.json());
-    send(res, 200, { failOrders: state.razorpay.failOrders, dropWebhooks: state.razorpay.dropWebhooks, slowOrdersMs: state.razorpay.slowOrdersMs });
+    send(res, 200, { failOrders: state.razorpay.failOrders, failRefunds: state.razorpay.failRefunds, dropWebhooks: state.razorpay.dropWebhooks, slowOrdersMs: state.razorpay.slowOrdersMs });
   } else if (post && path === "/__admin/razorpay/capture") {
     const { order_id, webhook } = req.json();
     const result = await capturePayment(order_id, webhook !== false);

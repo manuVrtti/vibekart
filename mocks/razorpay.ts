@@ -69,6 +69,10 @@ export async function handleRazorpay(req: Req, res: Res, path: string) {
 
   m = p.match(/^\/v1\/payments\/([\w]+)\/refund$/);
   if (req.method === "POST" && m) {
+    if (r.failRefunds) {
+      send(res, 502, { error: { description: "Refund could not be processed" } });
+      return true;
+    }
     const refund = { id: randomId("rfnd"), payment_id: m[1], amount: req.json().amount, at: new Date().toISOString() };
     r.refunds.push(refund);
     send(res, 200, { id: refund.id, payment_id: refund.payment_id, amount: refund.amount, status: "processed" });

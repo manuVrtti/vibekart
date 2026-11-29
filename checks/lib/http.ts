@@ -14,6 +14,7 @@ type Options = {
   headers?: Record<string, string>;
   redirect?: "follow" | "manual";
   timeoutMs?: number; // give up after this long (the request counts as failed)
+  base?: string; // another copy of the app (Day 18), instead of BASE_URL
 };
 
 export function sessionHeaders(session?: Session): Record<string, string> {
@@ -61,11 +62,12 @@ export function setClientIp(ip: string) {
 
 export async function request(path: string, options: Options = {}): Promise<Reply> {
   const isJson = options.body !== undefined && !(options.body instanceof FormData);
-  const res = await fetchWithRetry(BASE_URL + path, {
+  const base = options.base ?? BASE_URL;
+  const res = await fetchWithRetry(base + path, {
     method: options.method ?? "GET",
     redirect: options.redirect ?? "follow",
     headers: {
-      origin: BASE_URL,
+      origin: base,
       "x-forwarded-for": clientIp,
       ...(isJson ? { "content-type": "application/json" } : {}),
       ...sessionHeaders(options.session),
@@ -86,9 +88,9 @@ export async function request(path: string, options: Options = {}): Promise<Repl
 }
 
 // Logs in with email and password. Returns a session to pass to request().
-export async function login(email: string, password: string): Promise<Session> {
+export async function login(email: string, password: string, base?: string): Promise<Session> {
   const session: Session = { cookies: {} };
-  const reply = await request("/api/auth/login", { method: "POST", body: { email, password }, session });
+  const reply = await request("/api/auth/login", { method: "POST", body: { email, password }, session, base });
   if (reply.status >= 400) throw new Error(`Could not log in as ${email} (status ${reply.status})`);
   if (reply.json?.token) session.token = reply.json.token;
   if (reply.json?.refreshToken) session.refreshToken = reply.json.refreshToken;

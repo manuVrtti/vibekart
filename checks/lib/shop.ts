@@ -2,24 +2,26 @@
 import crypto from "crypto";
 import { request, type Session } from "./http";
 
-export async function emptyCart(session: Session) {
-  const cart = await request("/api/cart", { session });
-  for (const item of cart.json?.items ?? []) await request(`/api/cart/${item.productId}`, { method: "DELETE", session });
+// `base` is only for Day 18, which shops on one copy of the app directly.
+export async function emptyCart(session: Session, base?: string) {
+  const cart = await request("/api/cart", { session, base });
+  for (const item of cart.json?.items ?? []) await request(`/api/cart/${item.productId}`, { method: "DELETE", session, base });
 }
 
-export async function addToCart(session: Session, productId: number, qty = 1) {
-  const reply = await request("/api/cart", { method: "POST", body: { productId, qty }, session });
+export async function addToCart(session: Session, productId: number, qty = 1, base?: string) {
+  const reply = await request("/api/cart", { method: "POST", body: { productId, qty }, session, base });
   if (reply.status >= 400) throw new Error(`Adding product ${productId} to the cart failed with status ${reply.status}.`);
 }
 
 // Places an order from the cart. Every call gets its own Idempotency-Key unless you pass one.
-export function placeOrder(session: Session, addressId: number, key: string = crypto.randomUUID(), timeoutMs?: number) {
+export function placeOrder(session: Session, addressId: number, key: string = crypto.randomUUID(), timeoutMs?: number, base?: string) {
   return request("/api/orders", {
     method: "POST",
     body: { addressId },
     session,
     headers: { "idempotency-key": key },
     timeoutMs,
+    base,
   });
 }
 
