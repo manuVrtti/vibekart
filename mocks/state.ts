@@ -58,6 +58,7 @@ export const state = {
   },
   razorpay: {
     failOrders: false,
+    failRefunds: false,
     dropWebhooks: false,
     slowOrdersMs: 0,
     orders: new Map<string, { id: string; amount: number; receipt: string; secret: string; status: string }>(),

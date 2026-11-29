@@ -1,0 +1,71 @@
+# Runs on every push and pull request.
+#   test             npm test. This is the job to make required on main (Day 19).
+#   hardening-score  starts VibeKart with the mock services and runs npm run check. It shows your score
+#                    in the run summary. It never blocks a merge: some items can't pass in CI
+#                    (your deployed URL, MANUAL items, the Neon restore).
+name: checks
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    name: test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm test
+
+  hardening-score:
+    name: hardening-score
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    timeout-minutes: 60
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: vibekart
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      DATABASE_URL: postgresql://postgres:postgres@localhost:5432/vibekart
+      DIRECT_URL: postgresql://postgres:postgres@localhost:5432/vibekart
+      STAGING_DATABASE_URL: postgresql://postgres:postgres@localhost:5432/vibekart_staging
+      RESTORED_DATABASE_URL: postgresql://postgres:postgres@localhost:5432/vibekart_restored
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # Days 1 and 2 look at git history and tags
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - name: Database and settings
+        run: |
+          cp .env.example .env.local
+          npx prisma migrate deploy
+          npm run db:seed
+      - name: Start the mock services and the app
+        run: |
+          npm run mocks > mocks.log 2>&1 &
+          npm run dev > app.log 2>&1 &
+          for i in $(seq 1 90); do curl -sf http://localhost:3000/ > /dev/null && break; sleep 2; done
+      - name: npm run check
+        run: npm run check | tee check.txt
+      - name: Score in the summary
+        if: always()
+        run: |
+          echo "## VibeKart hardening score" >> "$GITHUB_STEP_SUMMARY"
+          grep -E "Hardening score" check.txt >> "$GITHUB_STEP_SUMMARY" || echo "The check didn't finish." >> "$GITHUB_STEP_SUMMARY"

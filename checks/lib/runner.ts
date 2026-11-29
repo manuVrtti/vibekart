@@ -13,7 +13,8 @@ export type Item = {
   manual?: string; // MANUAL items: a yes/no question, not counted in the score
 };
 
-export type DayCheck = { day: number; title: string; note?: string; items: Item[] };
+// cleanup runs after the last item, pass or fail (for example to stop a production server the day started).
+export type DayCheck = { day: number; title: string; note?: string; items: Item[]; cleanup?: () => Promise<void> };
 
 export type ItemResult = { day: number; title: string; part?: string; manual: boolean; pass: boolean };
 
@@ -91,6 +92,8 @@ export async function runDay(check: DayCheck): Promise<ItemResult[]> {
     }
     results.push({ day: check.day, title: item.title, part: item.part, manual: false, pass: outcome.pass });
   }
+
+  await check.cleanup?.().catch(() => {});
 
   const auto = results.filter((r) => !r.manual);
   const passed = auto.filter((r) => r.pass).length;
