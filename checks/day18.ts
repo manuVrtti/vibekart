@@ -17,7 +17,7 @@ const P95_TARGET_MS = 1000;
 const MAX_HEAP_GROWTH = 20; // percent
 const MIN_MINUTES = 10;
 
-type LoadResult = { route: string; users: number; minutes: number; requests: number; errorRatePercent: number; p95Ms: number; heapGrowthPercent: number | null };
+type LoadResult = { route: string; users: number; minutes: number; requestsPerUserPerSecond?: number | string; requests: number; errorRatePercent: number; p95Ms: number; heapGrowthPercent: number | null };
 
 // The newest saved npm run load result, and whether it is committed.
 function latestLoadResult() {
@@ -76,13 +76,15 @@ const check: DayCheck = {
     },
     {
       part: "A",
-      title: `In that load test (200 users), p95 is under ${P95_TARGET_MS} ms with under 1% errors`,
+      title: `In that load test (200 users, a request a second each), p95 is under ${P95_TARGET_MS} ms with under 1% errors`,
       hint: "Profile the route under load: cache what rarely changes, and avoid one query per item.",
       async run() {
         const latest = latestLoadResult();
         if (!latest) return fail("No load test result yet. Run npm run load.");
         const r = latest.data;
         if (r.users < 200) return fail(`${latest.file} used ${r.users} users; the target is for 200.`);
+        const rate = r.requestsPerUserPerSecond;
+        if (typeof rate === "number" && rate < 1) return fail(`${latest.file} sent ${rate} request(s) a second per user; run it at 1 or more.`);
         if (r.errorRatePercent >= 1) return fail(`${r.errorRatePercent}% of requests failed.`);
         return r.p95Ms < P95_TARGET_MS ? pass() : fail(`p95 was ${r.p95Ms} ms.`);
       },

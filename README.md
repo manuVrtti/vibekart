@@ -51,4 +51,8 @@ Test accounts (all fake): `usera@vibekart.test` / `UserA@123`, `userb@vibekart.t
 | `patches/` | The "AI patch" for Day 2 |
 | `docs/days/` | One page per day: hook, topics, prompt, lab steps, check, hints |
 | `docs/templates/` | Templates for SPEC, DEBT, RUNBOOK, ROLLBACK, POSTMORTEM and SLO documents |
+| `scripts/` | `npm run load` (load test, Days 9 and 18) and `npm run two-servers` (two copies behind a load balancer, Day 18) |
+| `load-results/` | Your saved load tests. Commit them: the Day 18 check reads the newest one |
+| `.github/workflows/checks.yml` | CI: the `test` job runs `npm test` (make it required on Day 19); `hardening-score` shows your score |
 | `PROMPTS.md` | Every prompt from the course |
+| `CHECKLIST.md` | The production-readiness checklist for Day 21, and for your own projects |
