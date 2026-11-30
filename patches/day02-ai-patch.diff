@@ -1,9 +1,9 @@
 diff --git a/package.json b/package.json
-index 9b64f4a..039d3e3 100644
+index f28360e..d4e9306 100644
 --- a/package.json
 +++ b/package.json
-@@ -27,6 +27,7 @@
-     "pg": "^8.23.1",
+@@ -116,6 +116,7 @@
+     "razorpay-payment-verify-utils": "file:vendor/razorpay-payment-verify-utils",
      "react": "^19.3.1",
      "react-dom": "^19.3.1",
 +    "request": "^2.88.2",
@@ -25,10 +25,10 @@ index a9ddb1c..7b73b45 100644
    const { name, price, mrp, stock } = await req.json();
    const product = await prisma.product.update({
 diff --git a/src/app/api/seller/products/route.ts b/src/app/api/seller/products/route.ts
-index 7bb59cb..2c08705 100644
+index 06dfee4..27b474b 100644
 --- a/src/app/api/seller/products/route.ts
 +++ b/src/app/api/seller/products/route.ts
-@@ -8,7 +8,7 @@ export async function GET(req: Request) {
+@@ -9,7 +9,7 @@ export async function GET(req: Request) {
    if (!seller) return NextResponse.json({ error: "Sellers only" }, { status: 401 });
    const products = await prisma.product.findMany({
      where: { sellerId: seller.id },

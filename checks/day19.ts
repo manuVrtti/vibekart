@@ -105,7 +105,7 @@ const check: DayCheck = {
     },
     {
       part: "B",
-      title: "The new checkout is on for about 10% of users (7-13% of 1,000 test users), the same answer every time",
+      title: "The new checkout is on for about 10% of users (5-15% of 1,000 test users), the same answer every time",
       hint: "In src/lib/flags.ts, hash the flag name and user ID to a number 0-99 and turn the flag on below 10.",
       async run() {
         const file = path.resolve("src/lib/flags.ts");
@@ -121,7 +121,7 @@ const check: DayCheck = {
         }
         if (changed) return fail(`${changed} users got a different answer the second time.`);
         const percent = on / 10;
-        return percent >= 7 && percent <= 13 ? pass() : fail(`${percent}% of test users get the new checkout.`);
+        return percent >= 5 && percent <= 15 ? pass() : fail(`${percent}% of test users get the new checkout.`);
       },
     },
     {

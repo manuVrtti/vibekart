@@ -176,10 +176,16 @@ const check: DayCheck = {
           if (!page.url().includes("/checkout")) return fail("Pressing Enter on Checkout didn't open /checkout.");
           await page.waitForLoadState("networkidle");
           if (!(await tabTo(page, /place order|pay/i))) return fail('Tab never reaches the "Place order" button on /checkout.');
+          let orderReply = "";
+          page.on("response", async (res) => {
+            if (res.request().method() === "POST" && new URL(res.url()).pathname === "/api/orders") {
+              orderReply = `POST /api/orders answered ${res.status()}${res.ok() ? "" : `: ${(await res.text().catch(() => "")).slice(0, 120)}`}`;
+            }
+          });
           await page.keyboard.press("Enter");
           await page.waitForURL(/\/orders\/\d+/, { timeout: 30000 }).catch(() => {});
           const id = Number(page.url().match(/\/orders\/(\d+)/)?.[1]);
-          if (!id) return fail("After Place order, the browser never reached the order page.");
+          if (!id) return fail(`After Place order, the browser never reached the order page (${orderReply || "no order request was sent"}).`);
           const [order] = await sql("SELECT status FROM orders WHERE id = $1 AND user_id = $2", [id, CHECKER_ID]);
           return order ? pass() : fail(`Order #${id} wasn't found for the checker.`);
         } finally {
