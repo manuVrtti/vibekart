@@ -10,6 +10,8 @@ It works in a demo. **It is not ready for real users.** Each day of the course y
 
 ## Quick start
 
+⭐ **Star this repo** (top right on GitHub) so you can find it again and get updates, then click **Fork** to get your own copy. You do all your work in your fork.
+
 You need **Node.js 22** (22.12 or newer) and **Git**. Nothing else gets installed on your computer. The full Day 0 guide is in [SETUP.md](SETUP.md).
 
 ```

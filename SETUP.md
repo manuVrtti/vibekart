@@ -21,8 +21,10 @@ Razorpay isn't needed. VibeKart comes with a fake Razorpay. If you want to try t
 
 ## 3. Fork and clone
 
-1. On the VibeKart GitHub page, click **Fork**. You now have your own copy.
-2. Clone **your** fork and install:
+1. On the VibeKart GitHub page, click ⭐ **Star** (top right). It keeps the course repo one click away and shows you when it gets updated.
+2. Click **Fork**. You now have your own copy, with the full git history (Days 1 and 2 need it). Use Fork, not "Use this template".
+3. In **your** fork, open the **Actions** tab and click **"I understand my workflows, go ahead and enable them"**. GitHub turns Actions off in new forks; Day 19 needs them on.
+4. Clone **your** fork and install:
 
 ```
 git clone https://github.com/<your-username>/vibekart.git
