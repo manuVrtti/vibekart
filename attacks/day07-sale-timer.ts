@@ -1,11 +1,11 @@
-// Day 8 · Break it: schedule the Midnight Mega Sale for 12:00 AM India time and see when it really starts.
-// Usage: npm run attack:day08-sale-timer
+// Day 7 · Break it: schedule the Midnight Mega Sale for 12:00 AM India time and see when it really starts.
+// Usage: npm run attack:day07-sale-timer
 import { start } from "./lib";
 import { loginAs, request } from "../checks/lib/http";
 import { sql } from "../checks/lib/db";
 
 async function main() {
-  start("Day 8 · The sale that started at 5:30 AM");
+  start("Day 7 · The sale that started at 5:30 AM");
   const admin = await loginAs("admin");
   const name = `Midnight test sale ${Date.now()}`;
   // Exactly what the admin form's date picker sends: no time zone.

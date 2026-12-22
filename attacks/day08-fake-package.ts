@@ -1,10 +1,10 @@
-// Day 7 · Break it: find the planted fake package.
-// Usage: npm run attack:day07-fake-package
+// Day 8 · Break it: find the planted fake package.
+// Usage: npm run attack:day08-fake-package
 import fs from "fs";
 import { start } from "./lib";
 
 async function main() {
-  start("Day 7 · Does every package really exist?");
+  start("Day 8 · Does every package really exist?");
   const pkg = JSON.parse(fs.readFileSync("package.json", "utf8"));
   const deps: Record<string, string> = { ...pkg.dependencies, ...pkg.devDependencies };
   for (const [name, spec] of Object.entries(deps)) {
