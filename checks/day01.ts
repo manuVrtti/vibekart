@@ -1,6 +1,6 @@
 // Day 1 · Your code is not private (Secrets & environment variables)
 // Check passes when: No secrets in the client bundle or git history; bad input, no login and a
-// missing item return 400, 401 and 404.
+// missing item return 400, 401 and 404; your deployed site loads.
 import fs from "fs";
 import { parse } from "dotenv";
 import { fail, pass, type DayCheck } from "./lib/runner";
@@ -77,6 +77,17 @@ const check: DayCheck = {
       async run() {
         const reply = await request("/api/products/999999");
         return reply.status === 404 ? pass() : fail(`Got status ${reply.status}.`);
+      },
+    },
+    {
+      title: "Your deployed site loads (DEPLOY_URL)",
+      hint: "Deploy your fork on Vercel (SETUP.md, \"Day 1: deploy to Vercel\"), then set DEPLOY_URL=https://<your-app>.vercel.app in .env.local.",
+      async run() {
+        const url = process.env.DEPLOY_URL;
+        if (!url) return fail("DEPLOY_URL isn't set in .env.local.");
+        if (!/^https:\/\//.test(url)) return fail(`DEPLOY_URL is ${url}; it must start with https://.`);
+        const res = await fetch(url, { signal: AbortSignal.timeout(30000) }).catch(() => null);
+        return res?.ok ? pass() : fail(`${url} answered ${res ? `with status ${res.status}` : "nothing"}.`);
       },
     },
   ],

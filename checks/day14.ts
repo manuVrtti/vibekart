@@ -56,8 +56,9 @@ const check: DayCheck = {
     },
     {
       part: "A",
-      title: `Email from ${EMAIL_DOMAIN ?? "your domain"} passes SPF, DKIM and DMARC (DNS records exist)`,
-      hint: "Add the SPF (TXT v=spf1 ...), DKIM (TXT <selector>._domainkey) and DMARC (TXT _dmarc, v=DMARC1) records your email provider gives you.",
+      bonus: true,
+      title: `Email from ${EMAIL_DOMAIN || "your domain"} passes SPF, DKIM and DMARC (DNS records exist)`,
+      hint: "Only if you own a domain: set EMAIL_DOMAIN in .env.local, then add the SPF (TXT v=spf1 ...), DKIM (TXT <selector>._domainkey) and DMARC (TXT _dmarc, v=DMARC1) records your email provider gives you.",
       ...(EMAIL_DOMAIN
         ? {
             async run() {
@@ -70,7 +71,7 @@ const check: DayCheck = {
               return missing.length ? fail(`Missing: ${missing.join(", ")}.`) : pass();
             },
           }
-        : { manual: "No EMAIL_DOMAIN set. Did a test email from your own domain pass SPF, DKIM and DMARC (Gmail: Show original)?" }),
+        : {}),
     },
     {
       part: "B",
