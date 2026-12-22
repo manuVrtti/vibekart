@@ -29,6 +29,14 @@ Lab steps:
 
 **Check passes when:** Errors match the format with no stack traces, v1 keeps its old shape, partner flood gets 429 while normal users are fine.
 
+Review questions (yes/no, shown in the day page):
+- Do error responses show no stack trace?
+- Was any existing response field renamed? (should be No)
+- Does a rate-limited request return 429 with Retry-After?
+- Then ask your AI: “Explain this change to me like I’m new: what changed, why, and what could break.”
+
+Tomorrow: Day 13 · Work in the background (Queues & cron jobs)
+
 ---
 
 ## Break-it scripts

@@ -28,6 +28,14 @@ Lab steps:
 
 **Check passes when:** Flood capped under budget, tokens per request bounded, outage returns a fallback answer in time, repeat question served from cache.
 
+Review questions (yes/no, shown in the day page):
+- Is there a daily message limit for each plan?
+- Is there a timeout with a fallback model?
+- Are personal answers kept out of the cache?
+- Then ask your AI: “Explain this change to me like I’m new: what changed, why, and what could break.”
+
+Tomorrow: Day 17 · Fast and usable on any phone (Frontend performance & accessibility)
+
 ---
 
 ## Break-it scripts

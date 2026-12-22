@@ -1,11 +1,11 @@
-// Day 7 · Break it: a script that creates 30 accounts in a few seconds.
-// Usage: npm run attack:day07-bot-signups
+// Day 8 · Break it: a script that creates 30 accounts in a few seconds.
+// Usage: npm run attack:day08-bot-signups
 import { start } from "./lib";
 import { request, setClientIp } from "../checks/lib/http";
 import { sql } from "../checks/lib/db";
 
 async function main() {
-  start("Day 7 · Bot signups");
+  start("Day 8 · Bot signups");
   setClientIp("203.0.113.77");
   const started = Date.now();
   let created = 0;

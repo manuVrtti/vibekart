@@ -3,6 +3,7 @@
 //   /__admin/...  the same controls as JSON, used by the check and attack scripts
 import { keys, state } from "./state";
 import { capturePayment } from "./razorpay";
+import { createCode } from "./oauth";
 import { send, sendHtml, type Req, type Res } from "./http";
 
 const SERVICES = ["llm", "mail", "logs"];
@@ -35,6 +36,9 @@ export async function handleAdmin(req: Req, res: Res, path: string, query: URLSe
     const result = await capturePayment(order_id, webhook !== false);
     if (result) send(res, 200, result);
     else send(res, 404, { error: "Unknown order" });
+  } else if (post && path === "/__admin/oauth/code") {
+    const { provider, email, verified } = req.json();
+    send(res, 200, { code: createCode(provider, email, verified === true) });
   } else if (path === "/__admin/analytics") {
     const since = query.get("since") ?? "";
     send(res, 200, { visits: state.analytics.filter((v) => v.at >= since) });

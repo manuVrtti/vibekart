@@ -1,12 +1,12 @@
-// Day 7 · Break it: rotate the database password the naive way and watch requests fail.
-// Usage: npm run attack:day07-naive-rotation
+// Day 8 · Break it: rotate the database password the naive way and watch requests fail.
+// Usage: npm run attack:day08-naive-rotation
 // This is a simulation: it never changes your real password. It connects the way the app would
 // in the minutes after you changed the password in Neon but before the app got the new one.
 import pg from "pg";
 import { start } from "./lib";
 
 async function main() {
-  start("Day 7 · Naive password rotation (simulation)");
+  start("Day 8 · Naive password rotation (simulation)");
   const url = new URL(process.env.DATABASE_URL ?? "");
   const stale = new URL(url);
   stale.password = "the-old-password";

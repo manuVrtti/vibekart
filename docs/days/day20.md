@@ -50,6 +50,14 @@ Lab check:
 
 **Check passes when:** Your alert fires within 5 minutes of each failure, logs are JSON with request IDs, you name what broke. Readiness fails during the outage, your alert arrives, status page updated within 10 minutes, postmortem complete.
 
+Review questions (yes/no, shown in the day page):
+- Are logs written as JSON with a request ID?
+- Are secrets and emails kept out of the logs?
+- Does /readyz check the database?
+- Then ask your AI: “Explain this change to me like I’m new: what changed, why, and what could break.”
+
+Tomorrow: Day 21 · Launch day: the final audit (Production-readiness audit)
+
 ---
 
 ## Break-it scripts

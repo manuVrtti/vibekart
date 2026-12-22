@@ -1,7 +1,8 @@
-// npm run check            runs every day's checks and prints your hardening score
+// npm run check            runs every day's checks and prints your launch-readiness score
 // npm run check:dayN       (same file with --day N) runs one day only
 import { preflight, runDay, type DayCheck, type ItemResult } from "./lib/runner";
 import { computeScore, readHistory, saveScore } from "./lib/score";
+import day00 from "./day00";
 import day01 from "./day01";
 import day02 from "./day02";
 import day03 from "./day03";
@@ -23,22 +24,25 @@ import day18 from "./day18";
 import day19 from "./day19";
 import day20 from "./day20";
 
+// Day 0 is a setup check. It runs with check:day0 only and is not part of the score.
 const DAYS: DayCheck[] = [day01, day02, day03, day04, day05, day06, day07, day08, day09, day10, day11, day12, day13, day14, day15, day16, day17, day18, day19, day20];
 
 async function main() {
   const dayArg = process.argv.indexOf("--day");
   const onlyDay = dayArg > -1 ? Number(process.argv[dayArg + 1]) : null;
 
-  await preflight();
+  await preflight(onlyDay !== 0);
 
-  if (onlyDay) {
-    const check = DAYS.find((d) => d.day === onlyDay);
+  if (onlyDay !== null) {
+    const check = [day00, ...DAYS].find((d) => d.day === onlyDay);
     if (!check) {
       console.log(`There is no check for day ${onlyDay} yet.`);
       process.exit(1);
     }
     const results = await runDay(check);
-    process.exit(results.every((r) => r.manual || r.pass) ? 0 : 1);
+    const ok = results.every((r) => r.manual || r.bonus || r.pass);
+    if (onlyDay === 0 && ok) console.log("Your first green tick! Next: start npm run mocks too, then npm run check records your starting launch-readiness score.");
+    process.exit(ok ? 0 : 1);
   }
 
   const results: ItemResult[] = [];
@@ -48,7 +52,7 @@ async function main() {
   const entry = computeScore(results);
   saveScore(entry);
 
-  console.log(`\x1b[1mHardening score: ${entry.score}/100\x1b[0m  (${entry.passed} of ${entry.total} automatic checks pass)`);
+  console.log(`\x1b[1mLaunch-readiness score: ${entry.score}/100\x1b[0m  (${entry.passed} of ${entry.total} automatic checks pass)`);
   if (entry.manualConfirmed) console.log(`You also confirmed ${entry.manualConfirmed} MANUAL item(s); they are not part of the score.`);
   console.log(firstRun ? "Baseline score recorded in .vibekart/score-history.json. This is your Day 0 starting point." : "Saved to .vibekart/score-history.json.");
   process.exit(0);

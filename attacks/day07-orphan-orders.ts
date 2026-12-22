@@ -1,12 +1,12 @@
-// Day 8 · Break it: delete a user and look for orders that now belong to nobody.
+// Day 7 · Break it: delete a user and look for orders that now belong to nobody.
 // The delete runs inside a transaction that is rolled back, so your data is left as it was.
-// Usage: npm run attack:day08-orphan-orders
+// Usage: npm run attack:day07-orphan-orders
 import pg from "pg";
 import "../scripts/load-env";
 import { start } from "./lib";
 
 async function main() {
-  start("Day 8 · Orphaned orders");
+  start("Day 7 · Orphaned orders");
   const client = new pg.Client({ connectionString: process.env.DATABASE_URL });
   await client.connect();
   try {

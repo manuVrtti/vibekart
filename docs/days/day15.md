@@ -28,6 +28,14 @@ Lab steps:
 
 **Check passes when:** No coupon or system-prompt leak, 10 policy questions answered with citations, no phone or address in outbound requests, evals pass.
 
+Review questions (yes/no, shown in the day page):
+- Can the assistant’s tools only read data, never change it?
+- Are prices and coupons enforced by the server?
+- Are phone numbers and addresses removed before calling the model?
+- Then ask your AI: “Explain this change to me like I’m new: what changed, why, and what could break.”
+
+Tomorrow: Day 16 · AI that doesn’t bankrupt you (AI cost control)
+
 ---
 
 ## Break-it scripts

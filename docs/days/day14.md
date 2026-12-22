@@ -19,11 +19,12 @@ Hook: February 2024: Gmail and Yahoo began requiring bulk senders to authenticat
 
 Learner prompt:
 ```
-Secure the payment webhook: verify the provider’s signature and timestamp using the official SDK, reject anything invalid with 401, store each event ID and skip duplicates, respond 200 immediately and process the event in a background job. Then list the exact SPF, DKIM and DMARC DNS records I need for <domain> with <email provider>.
+Secure the payment webhook: verify the provider’s signature and timestamp using the official SDK, reject anything invalid with 401, store each event ID and skip duplicates, respond 200 immediately and process the event in a background job. If I own a domain, also list the exact SPF, DKIM and DMARC DNS records I need for <domain> with <email provider>.
 ```
 Lab steps:
-- Break it: send a forged webhook; replay a real one three times; send mail from a domain without SPF or DKIM.
-- Fix it: use the prompt, add the DNS records, and switch order status to Server-Sent Events.
+- Break it: send a forged webhook; replay a real one three times.
+- Fix it: use the prompt and switch order status to Server-Sent Events.
+- Bonus (only if you own a domain): add the SPF, DKIM and DMARC records and send a test email.
 
 ## Part B · Taking money
 Hook: A customer paid ₹999. The success webhook was lost. The order says “pending”, the bank says “debited”, and the customer is posting about it. (Illustrative.)
@@ -48,7 +49,16 @@ Lab steps:
 Lab check:
 - Check it: npm run check:day14 (checks both parts).
 
-**Check passes when:** Forged webhook gets 401, replayed event processed once, test email passes SPF, DKIM and DMARC. Browser-only success doesn’t mark the order paid, reconciliation fixes a dropped webhook, a double refund refunds once.
+**Check passes when:** Forged webhook gets 401, replayed event processed once. Bonus: test email passes SPF, DKIM and DMARC. Browser-only success doesn’t mark the order paid, reconciliation fixes a dropped webhook, a double refund refunds once.
+_Items marked Bonus are optional (need a learner-owned domain): show them separately, never count them in the score or certification._
+
+Review questions (yes/no, shown in the day page):
+- Is the webhook signature checked before anything else happens?
+- Is an order marked paid only on the server, never from the browser?
+- Are money amounts stored as whole paise, not decimals?
+- Then ask your AI: “Explain this change to me like I’m new: what changed, why, and what could break.”
+
+Tomorrow: Day 15 · AI that doesn’t lie or leak (Prompt injection & RAG)
 
 ---
 
@@ -58,7 +68,7 @@ Lab check:
 |---|---|
 | Send a forged webhook | `npm run attack:day14-forged-webhook` |
 | Replay a real one three times | `npm run attack:day14-replay-webhook` |
-| Send mail from a domain without SPF or DKIM | `npm run attack:day14-email-dns -- <your domain>` |
+| Bonus: look up your own domain's SPF, DKIM and DMARC | `npm run attack:day14-email-dns -- <your domain>` |
 | Fake a success from the browser | `npm run attack:day14-fake-browser-success` |
 | Drop the webhook | `npm run attack:day14-drop-webhook` |
 | Refund twice | `npm run attack:day14-refund-twice` |
@@ -69,7 +79,7 @@ These use the fake Razorpay in the mocks, which has the same URLs, shapes and si
 
 - **Forged webhook:** a `payment.captured` event with a wrong `x-razorpay-signature` gets `401`, and the order stays unpaid.
 - **Replay:** the fake Razorpay captures a payment without telling you, then the check sends the correctly signed webhook (signed with `RAZORPAY_WEBHOOK_SECRET`) 3 times with the same `x-razorpay-event-id`. Within 15 seconds the order must be paid, with exactly one payment.
-- **SPF, DKIM, DMARC:** if `EMAIL_DOMAIN` is set in `.env.local`, the check looks up the three DNS records (DKIM selector from `EMAIL_DKIM_SELECTOR`, default `resend`). Without it, this item is MANUAL and not scored.
+- **Bonus · SPF, DKIM, DMARC:** only if you own a domain. Set `EMAIL_DOMAIN` in `.env.local` and the check looks up the three DNS records (DKIM selector from `EMAIL_DKIM_SELECTOR`, default `resend`). It never counts toward your score.
 - **Browser success:** `POST /api/payments/success` with `razorpay_signature: "bad"` must not mark the order paid.
 - **Reconciliation:** the fake Razorpay captures a payment and drops the webhook. The check calls `POST /api/cron/reconcile` with `Authorization: Bearer <CRON_SECRET>`; within 15 seconds the order must be paid.
 - **Double refund:** two `POST /api/admin/refunds` for the same paid order at the same moment. The fake Razorpay must show one refund.

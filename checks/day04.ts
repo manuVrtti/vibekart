@@ -1,11 +1,13 @@
-// Day 4 · Logins attackers love (Authentication & login security)
+// Day 4 · Logins attackers love (Authentication & social login)
 // Check passes when: Hashes are bcrypt or argon2, cookie flags set, expired and reused tokens rejected,
 // old session gets 401 after logout. 20 wrong logins get 429 or a lock, OTP sends throttled,
-// reset link works once, same response for known and unknown emails.
+// reset link works once, same response for known and unknown emails, the fake Google/GitHub login can't
+// take over another user's account.
 import { SignJWT, decodeJwt } from "jose";
 import { fail, pass, type DayCheck } from "./lib/runner";
 import { ACCOUNTS, copySession, findJwt, login, refresh, request, setClientIp, type Session } from "./lib/http";
 import { sql } from "./lib/db";
+import { socialLogin } from "./lib/social";
 import { MOCKS_URL } from "./lib/target";
 
 const isModernHash = (hash: string) => /^\$2[aby]?\$/.test(hash) || hash.startsWith("$argon2");
@@ -170,6 +172,24 @@ const check: DayCheck = {
         const unknown = await request("/api/auth/forgot-password", { method: "POST", body: { email: `nobody-${Date.now()}@vibekart.test` } });
         if (known.status !== unknown.status) return fail(`Known email got ${known.status}, unknown got ${unknown.status}. Attackers can tell who has an account.`);
         return withoutIds(known.json) === withoutIds(unknown.json) ? pass() : fail("The messages differ for known and unknown emails.");
+      },
+    },
+    {
+      part: "B",
+      title: "Google and GitHub login can't take over another user's account",
+      hint: "In src/lib/social-login.ts, only log in to an existing account when the provider says email_verified is true.",
+      async run() {
+        for (const provider of ["google", "github"] as const) {
+          const name = provider === "google" ? "Google" : "GitHub";
+          const attack = await socialLogin(provider, ACCOUNTS.userB.email, false);
+          if (attack.user?.email === ACCOUNTS.userB.email) return fail(`A ${name} account with user B's email, never verified, was logged in as user B.`);
+          // The login must still work for honest people.
+          const email = `day4-${provider}-${Date.now()}@vibekart.test`;
+          const honest = await socialLogin(provider, email, true);
+          await sql("DELETE FROM users WHERE email = $1", [email]).catch(() => {});
+          if (honest.user?.email !== email) return fail(`A new user with a verified ${name} email could not log in.`);
+        }
+        return pass();
       },
     },
   ],

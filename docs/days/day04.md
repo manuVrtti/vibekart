@@ -1,10 +1,10 @@
-# Day 4 · Logins attackers love (Authentication & login security)
+# Day 4 · Logins attackers love (Authentication & social login)
 
-_Module 2 · Security (Days 4–7)_
+_Module 2 · Security (Days 4–6)_
 
 Check command: `npm run check:day4` (covers Part A and Part B)
 
-_Storing passwords and sessions safely, then defending the login, OTP and reset flows attackers hit first._
+_Storing passwords and sessions safely, then defending the login, OTP, reset and Google/GitHub flows attackers hit first._
 
 ## Part A · Passwords and sessions
 Hook: 2019: Facebook said it had stored hundreds of millions of passwords in plain text in internal systems. In 2024 Ireland’s data regulator fined Meta €91 million for it.
@@ -34,24 +34,32 @@ Hook: A bot taps “Send OTP” 10,000 times on a startup’s login page. Every 
 | Brute force protection | Limits how many login attempts are allowed. | Limit per account and per IP. |
 | Account lockout | Blocks an account for a while after many failures. | Use short, growing lockouts so attackers can’t lock real users out for good. |
 | Password reset flows | Lets users set a new password by email link. | Tokens are single-use and expire in about 15 minutes. Same message whether the email exists or not. |
-| Magic links | Passwordless login by email link. | Same rules as reset links: single-use and short-lived. |
+| Magic links (awareness) | Passwordless login by email link. | Same rules as reset links: single-use and short-lived. |
 | Two-factor authentication | A second proof, such as an authenticator-app code. | Prefer an authenticator app to SMS, and give backup codes. |
 | Passkeys (awareness) | Login with the phone or laptop’s built-in lock; can’t be phished. | Use a library or provider, and keep a fallback login. |
-| Single sign-on (SSO) (awareness) | Log in with Google or a company account. | Verify the token on the server and check the email is verified. |
+| Google and GitHub login (OAuth) | Lets users sign in with their Google or GitHub account. | Link to an existing account only if the provider says the email is verified, check the state value, and allow only your own redirect URLs. |
 | OAuth scopes | Which permissions you ask Google and others for. | Ask for the minimum: openid, email, profile. |
 
 Learner prompt:
 ```
-Add abuse protection to login, OTP and password reset. Allow 5 login tries per account per 15 minutes and 20 per IP, with a temporary lockout that grows each time. Allow 3 OTP sends per phone number per 10 minutes. Make reset tokens single-use and expire in 15 minutes. Return the same message whether or not the email exists. Put every limit in a config file I can change.
+Add abuse protection to login, OTP and password reset. Allow 5 login tries per account per 15 minutes and 20 per IP, with a temporary lockout that grows each time. Allow 3 OTP sends per phone number per 10 minutes. Make reset tokens single-use and expire in 15 minutes. Return the same message whether or not the email exists. For Google and GitHub login, only link to an existing account when the provider confirms the email is verified, and check the state value on the callback. Put every limit in a config file I can change.
 ```
 Lab steps:
-- Break it: run the brute-force script on /login and the OTP flood on /send-otp; use one reset link twice.
+- Break it: run the brute-force script on /login and the OTP flood on /send-otp; use one reset link twice; sign in with the fake Google login using user B’s email and land in B’s account.
 - Fix it: use the prompt, then trim the Google login scopes to openid, email and profile.
 
 Lab check:
 - Check it: npm run check:day4 (checks both parts).
 
-**Check passes when:** Hashes are bcrypt or argon2, cookie flags set, expired and reused tokens rejected, old session gets 401 after logout. 20 wrong logins get 429 or a lock, OTP sends throttled, reset link works once, same response for known and unknown emails.
+**Check passes when:** Hashes are bcrypt or argon2, cookie flags set, expired and reused tokens rejected, old session gets 401 after logout. 20 wrong logins get 429 or a lock, OTP sends throttled, reset link works once, same response for known and unknown emails, the fake Google/GitHub login can’t take over another user’s account.
+
+Review questions (yes/no, shown in the day page):
+- Search for md5 and sha1. Are they gone from the password code?
+- Is anything login-related still saved in localStorage? (should be No)
+- Does Google/GitHub login check that the email is verified before linking accounts?
+- Then ask your AI: “Explain this change to me like I’m new: what changed, why, and what could break.”
+
+Tomorrow: Day 5 · Who can see what (Authorization: IDOR & RLS)
 
 ---
 
@@ -64,8 +72,11 @@ Lab check:
 | Brute force /login | `npm run attack:day04-brute-force` |
 | OTP flood on /send-otp | `npm run attack:day04-otp-flood` |
 | Use one reset link twice | `npm run attack:day04-reset-twice` |
+| Sign in with the fake Google login using user B's email | `npm run attack:day04-social-takeover` |
 
-The Google scopes are in `src/app/api/auth/google/route.ts`: open `/api/auth/google` and read the `scope=` part of the URL. You don't need a Google account for this.
+**Fake Google and GitHub:** the login buttons open a practice page in the mocks, so you don't need a real account. To do the takeover by hand, press **Continue with Google**, type `userb@vibekart.test`, and untick "verified".
+
+The code is in `src/lib/social-login.ts`. The Google scopes are in `src/app/api/auth/google/route.ts`; the practice page lists what VibeKart asks for.
 
 ## What the check expects
 
@@ -76,6 +87,7 @@ The Google scopes are in `src/app/api/auth/google/route.ts`: open `/api/auth/goo
 - **Logout:** `POST /api/auth/logout` ends the session on the server; the old cookie then gets 401 from `GET /api/auth/me`.
 - **Limits:** 20 wrong passwords for one account get 429 (or a "locked" message); the 4th `POST /api/auth/send-otp` for the same `phone` within 10 minutes gets 429. Limits use the client IP from the first entry of `x-forwarded-for`.
 - **Reset:** the check asks for a reset link for `reset@vibekart.test`, reads it from the mock inbox, uses it once (works) and again (must fail). `POST /api/auth/forgot-password` gives the same status and body for a known and an unknown email.
+- **Google and GitHub:** a provider account with user B's email and `email_verified: false` must not end up logged in as user B. A new user with a verified email must still be able to log in. Keep the routes `/api/auth/google`, `/api/auth/github` and their `/callback`. The `state` value and the scopes are part of the lab, but the check doesn't look at them.
 
 ## Stuck?
 
