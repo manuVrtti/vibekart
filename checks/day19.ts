@@ -176,11 +176,13 @@ const check: DayCheck = {
     },
     {
       part: "B",
-      title: "Your deployed app (DEPLOY_URL) serves HTTPS",
-      hint: "Set DEPLOY_URL in .env.local to your https:// address (the free *.vercel.app one is fine, or your own domain).",
+      bonus: true,
+      title: "Your own domain serves HTTPS",
+      hint: "Only if you own a domain: connect it to your app and set DEPLOY_URL in .env.local to https://<your domain>.",
       async run() {
         const url = process.env.DEPLOY_URL;
         if (!url) return fail("DEPLOY_URL isn't set in .env.local.");
+        if (new URL(url).hostname.endsWith(".vercel.app")) return fail("DEPLOY_URL is a free vercel.app address.");
         if (!url.startsWith("https://")) return fail(`DEPLOY_URL is ${url}; it must start with https://.`);
         const res = await fetch(url, { signal: AbortSignal.timeout(15000) }).catch(() => null);
         return res?.ok ? pass() : fail(`${url} answered ${res ? res.status : "nothing"}.`);
