@@ -1,6 +1,6 @@
 # Day 6 · Never trust input (Injection, XSS & CSRF)
 
-_Module 2 · Security (Days 4–7)_
+_Module 2 · Security (Days 4–6)_
 
 Check command: `npm run check:day6` (covers Part A and Part B)
 
@@ -51,6 +51,14 @@ Lab check:
 - Check it: npm run check:day6 (checks both parts).
 
 **Check passes when:** Every attack payload gets a 400 and leaks nothing; valid input still works. XSS payload stored but harmless, cross-site POST rejected, header scan grade A, external redirects blocked.
+
+Review questions (yes/no, shown in the day page):
+- Is any SQL built by joining strings together? (should be No)
+- Is user content shown with dangerouslySetInnerHTML or v-html? (should be No)
+- Do routes that change data now check a CSRF token?
+- Then ask your AI: “Explain this change to me like I’m new: what changed, why, and what could break.”
+
+Tomorrow: Day 7 · Design your data (Schema design & migrations)
 
 ---
 

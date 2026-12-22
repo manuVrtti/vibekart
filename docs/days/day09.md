@@ -1,6 +1,6 @@
 # Day 9 · Fast queries (Indexing & query performance)
 
-_Module 3 · Data (Days 8–11)_
+_Module 3 · Data & Secrets (Days 7–11)_
 
 Check command: `npm run check:day9`
 
@@ -28,6 +28,14 @@ Lab steps:
 - Check it: npm run check:day9.
 
 **Check passes when:** p95 under target on 50,000 rows, queries per request under the limit, page size capped, 300 requests with no connection errors.
+
+Review questions (yes/no, shown in the day page):
+- Did the AI show before-and-after timings?
+- Did it add only a few indexes, each tied to a slow query?
+- Is the page size capped at 50?
+- Then ask your AI: “Explain this change to me like I’m new: what changed, why, and what could break.”
+
+Tomorrow: Day 10 · Two people, one item (Transactions & race conditions)
 
 ---
 

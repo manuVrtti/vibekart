@@ -1,6 +1,6 @@
 # Day 11 · Protect your users’ data (Backups & data privacy)
 
-_Module 3 · Data (Days 8–11)_
+_Module 3 · Data & Secrets (Days 7–11)_
 
 Check command: `npm run check:day11` (covers Part A and Part B)
 
@@ -49,6 +49,14 @@ Lab check:
 - Check it: npm run check:day11 (checks both parts).
 
 **Check passes when:** Restored data matches the snapshot, deleted orders hidden but recoverable, bucket listing denied, signed URLs expire. No raw phone or OTP in logs, deletion removes personal data, export returns only the user’s data, no analytics before consent.
+
+Review questions (yes/no, shown in the day page):
+- Did the AI run any delete or drop command? (should be No)
+- Do queries now skip rows that have deleted_at set?
+- Are phone numbers and OTPs hidden in the logs?
+- Then ask your AI: “Explain this change to me like I’m new: what changed, why, and what could break.”
+
+Tomorrow: Day 12 · APIs other people can use (REST API design & rate limiting)
 
 ---
 

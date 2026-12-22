@@ -1,6 +1,6 @@
 # Runs on every push and pull request.
 #   test             npm test. This is the job to make required on main (Day 19).
-#   hardening-score  starts VibeKart with the mock services and runs npm run check. It shows your score
+#   launch-readiness starts VibeKart with the mock services and runs npm run check. It shows your score
 #                    in the run summary. It never blocks a merge: some items can't pass in CI
 #                    (your deployed URL, MANUAL items, the Neon restore).
 name: checks
@@ -22,8 +22,8 @@ jobs:
       - run: npm ci
       - run: npm test
 
-  hardening-score:
-    name: hardening-score
+  launch-readiness:
+    name: launch-readiness
     runs-on: ubuntu-latest
     continue-on-error: true
     timeout-minutes: 60
@@ -67,5 +67,5 @@ jobs:
       - name: Score in the summary
         if: always()
         run: |
-          echo "## VibeKart hardening score" >> "$GITHUB_STEP_SUMMARY"
-          grep -E "Hardening score" check.txt >> "$GITHUB_STEP_SUMMARY" || echo "The check didn't finish." >> "$GITHUB_STEP_SUMMARY"
+          echo "## VibeKart launch-readiness score" >> "$GITHUB_STEP_SUMMARY"
+          grep -E "Launch-readiness score" check.txt >> "$GITHUB_STEP_SUMMARY" || echo "The check didn't finish." >> "$GITHUB_STEP_SUMMARY"

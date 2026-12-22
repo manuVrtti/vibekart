@@ -44,12 +44,20 @@ Review the checkout flow for accessibility: missing labels, missing alt text, bu
 ```
 Lab steps:
 - Break it: run an axe scan; try checkout by keyboard only; view the app at 360 px.
-- Fix it: use the prompt, then add consent-aware funnel events.
+- Fix it (about 10 minutes): use the prompt on the checkout pages only.
 
 Lab check:
 - Check it: npm run check:day17 (checks both parts).
 
 **Check passes when:** Lighthouse mobile performance 85 or more, JavaScript under budget, typing “iphone” sends 2 requests or fewer. No critical or serious axe issues on five pages, keyboard-only checkout passes, no horizontal scroll at 360 px.
+
+Review questions (yes/no, shown in the day page):
+- Is the main JavaScript bundle smaller than before?
+- Do images use the framework’s image component?
+- Does every button and input on checkout have a label?
+- Then ask your AI: “Explain this change to me like I’m new: what changed, why, and what could break.”
+
+Tomorrow: Day 18 · Fast server, ready for a spike (Caching & horizontal scaling)
 
 ---
 

@@ -1,54 +1,42 @@
-# Day 7 · Secrets, uploads and packages (Encryption & supply-chain security)
+# Day 7 · Design your data (Schema design & migrations)
 
-_Module 2 · Security (Days 4–7)_
+_Module 3 · Data & Secrets (Days 7–11)_
 
-Check command: `npm run check:day7` (covers Part A and Part B)
+Check command: `npm run check:day7`
 
-_Data on the wire and on disk, rotating secrets, and the files, URLs and packages that come from outside._
+_A schema the database can protect, changes you can roll back, and dates and text that don’t break._
 
-## Part A · Secrets and encryption
-Hook: February 2020: Microsoft Teams went down for hours because an authentication certificate expired.
-
-| Topic | What it does | Take care of |
-|---|---|---|
-| HTTPS / TLS and SSL renewal | Encrypts traffic; certificates prove who you are and must be renewed. | Use auto-renewal and an expiry alert. |
-| Encryption in transit | Data is encrypted while it moves between browser, server and database. | Force HTTPS with HSTS, and use TLS for database connections. |
-| Encryption at rest | Data is encrypted on disk. | Field-encrypt very sensitive values (PAN, Aadhaar) and keep the key somewhere else. |
-| Secret rotation | Changing keys on a schedule or after a leak. | Allow two valid keys during the switch so nothing goes down. |
-| Audit logs | A record of who did what, and when. | Log admin actions. Never log secrets. |
-
-Learner prompt:
-```
-Make this app redirect all HTTP to HTTPS and send an HSTS header. Encrypt the PAN column at field level with a key from an environment variable, and migrate the existing rows. Add an audit_log table that records actor, action, target, time and IP for every admin action. Write a short runbook for rotating the database password without downtime.
-```
-Lab steps:
-- Break it: load VibeKart over plain HTTP; read PAN numbers in a sample dump; rotate the database password the naive way and watch requests fail.
-- Fix it: use the prompt, then follow your own runbook once.
-
-## Part B · Uploads, packages and bots
-Hook: 2025 research (USENIX Security): code-writing AI models recommended packages that don’t exist in about one in five cases. Attackers can publish malware under exactly those names.
+Hook: A midnight sale was set for 12:00 AM. It started at 5:30 AM because the server ran on UTC. The same week: orders pointing to deleted users, and two accounts with the same email. (Illustrative.)
 
 | Topic | What it does | Take care of |
 |---|---|---|
-| Hallucinated packages (slopsquatting) | AI suggests packages that don’t exist; attackers register the names. | Before installing, check the package exists, is widely used and is maintained. |
-| Dependency vulnerabilities and updates | Known security holes in packages you use. | Run npm audit and turn on Dependabot. |
-| File upload security and upload limits | Controls file size, type and where files are stored. | Check type by content, cap size, keep buckets private, re-encode images. |
-| SSRF | Your server is tricked into fetching internal URLs. | Block private and metadata IP addresses on fetch-by-URL features. |
-| Bot and spam protection | Stops scripted signups and spam. | Add a CAPTCHA such as Turnstile on signup, plus rate limits. |
-| Penetration testing (awareness) | Testing your app the way an attacker would. | Only on apps you own. Start with an automated scan such as OWASP ZAP. |
+| Database normalization | Store each fact once. | Duplicated data drifts out of sync. |
+| Foreign keys | Links between tables that the database enforces. | Choose ON DELETE rules on purpose. |
+| Unique constraints | The database refuses duplicates, such as the same email twice. | Enforce it in the database, not only in code. Lowercase emails first. |
+| SQL vs NoSQL vs graph (RushDB lab) (awareness) | Different ways to store data. | Default to Postgres unless you have a clear reason not to. |
+| Database migrations | Versioned scripts that change the schema. | Never edit the production schema by hand. |
+| Migration rollbacks | Undoing a migration safely. | Write the down step. Rename in two steps (expand, then contract). |
+| Time zones | Storing times correctly across zones. | Store UTC (timestamptz); show IST to users. |
+| Character encoding | How text such as हिंदी and emoji are saved. | UTF-8 everywhere. |
 
 Learner prompt:
 ```
-Check every package in package.json: does it exist on the npm registry, how many weekly downloads does it have, when was it last updated, and does it have known vulnerabilities? Flag anything suspicious and don’t install anything new. Then add upload limits: 5 MB max, images only (checked by file content), re-encode images, private storage. Block private and internal IP addresses in the fetch-by-URL feature.
+Review this schema. Point out duplicated data, missing foreign keys, missing unique constraints, and time columns without a time zone. Then write migrations, each with an up and a down step, that add foreign keys with sensible ON DELETE rules, a unique index on lower(email), and convert times to timestamptz. Don’t drop any data, and explain each migration in one line.
 ```
 Lab steps:
-- Break it: upload a 200 MB file and an SVG with a script; point fetch-by-URL at an internal address; find the planted fake package; run the bot script.
-- Fix it: use the prompt, add Turnstile to signup, run an OWASP ZAP baseline scan on your own app.
+- Break it: run the duplicate-signup script, delete a user and find orphaned orders, start the sale timer, save a Hindi product name.
+- Fix it: use the prompt; run the migrations up and down on a fresh database. Optional: load the catalogue into RushDB as a graph and compare.
+- Check it: npm run check:day7.
 
-Lab check:
-- Check it: npm run check:day7 (checks both parts).
+**Check passes when:** Duplicate signups create one row, no orphans, sale starts at the right IST time, “पनीर 🧀” saves correctly.
 
-**Check passes when:** HTTP redirects to HTTPS with HSTS, PAN is not plain text, an admin refund writes an audit row. Oversize upload gets 413, SVG rejected, internal fetch blocked, no high or critical audit findings, every package exists.
+Review questions (yes/no, shown in the day page):
+- Does each migration have both an up and a down step?
+- Does any migration drop a table or column? (should be No)
+- Are time columns now stored with a time zone (timestamptz)?
+- Then ask your AI: “Explain this change to me like I’m new: what changed, why, and what could break.”
+
+Tomorrow: Day 8 · Secrets, uploads and packages (Encryption & supply-chain security)
 
 ---
 
@@ -56,30 +44,35 @@ Lab check:
 
 | Lab step | Command |
 |---|---|
-| Load VibeKart over plain HTTP | `npm run attack:day07-plain-http` |
-| Read PAN numbers in a sample dump | `npm run attack:day07-pan-dump` |
-| Rotate the database password the naive way | `npm run attack:day07-naive-rotation` (a simulation; it never changes your password) |
-| Upload a 200 MB file | `npm run attack:day07-big-upload` |
-| Upload an SVG with a script | `npm run attack:day07-svg-upload` |
-| Point fetch-by-URL at an internal address | `npm run attack:day07-ssrf` |
-| Find the planted fake package | `npm run attack:day07-fake-package` |
-| Run the bot script | `npm run attack:day07-bot-signups` |
+| Run the duplicate-signup script | `npm run attack:day07-duplicate-signup` |
+| Delete a user and find orphaned orders | `npm run attack:day07-orphan-orders` (runs in a transaction and rolls back, so nothing is really deleted) |
+| Start the sale timer | `npm run attack:day07-sale-timer` |
+| Save a Hindi product name | `npm run attack:day07-hindi-name` |
 
-**Turnstile:** use Cloudflare's official test keys while developing (site key `1x00000000000000000000AA`, secret key `1x0000000000000000000000000000000AA`); they always pass. Only check the token when `TURNSTILE_SECRET_KEY` is set, so the checks and your laptop keep working. The checks send the dummy token `XXXX.DUMMY.TOKEN.XXXX` as `turnstileToken` in the signup body and in the `cf-turnstile-response` header.
+**Up and down migrations with Prisma:** Prisma writes the "up" step (`migration.sql`) but has no "down" step. Write your own `down.sql` next to it in the same migration folder, and run it by hand when you need to roll back:
 
-**OWASP ZAP** is a separate download and part of the lab only; the check doesn't need it. Scan only your own app.
+```
+npx prisma db execute --file prisma/migrations/<folder>/down.sql
+npx prisma migrate resolve --rolled-back <folder>
+```
+
+Try both directions on a fresh database (a new Neon branch), never on your main one.
+
+**Time zones:** changing a column from `timestamp` to `timestamptz` makes Postgres guess the old values' time zone from the session setting. Say it yourself: `ALTER COLUMN starts_at TYPE timestamptz USING starts_at AT TIME ZONE 'UTC'`. Prisma calls this `@db.Timestamptz(3)`.
+
+**RushDB (optional):** loading the catalogue into RushDB is part of the lab only; the check doesn't need it.
 
 ## What the check expects
 
-- **HTTPS:** a request with `x-forwarded-proto: http` (that's how Vercel tells the app the visitor used plain HTTP) and the host `www.vibekart.example` gets a redirect (308) to `https://...`; an HTTPS request gets `Strict-Transport-Security`. Skip the redirect for `localhost`: your laptop has no HTTPS, and `npm run dev` marks every request as `http`.
-- **PAN:** no value in any `sellers` column whose name contains `pan` looks like a PAN (`ABCDE1234F`). Keep the encryption key in an environment variable (for example `PAN_ENCRYPTION_KEY`), never in the code or the database.
-- **Audit log:** a table whose name contains `audit` with columns for actor, action, target, IP and time. The check places and pays a small order, refunds it as the admin, and expects one more row.
-- **Uploads:** a 6 MB image gets **413**; an SVG with a script gets a 4xx.
-- **Fetch-by-URL:** `POST /api/uploads/from-url` with `127.0.0.1`, `localhost`, `[::1]` and `169.254.169.254` addresses gets a 4xx straight away and never shows what the internal server said.
-- **Packages:** `npm audit --omit=dev` has no high or critical findings, and every package in `package.json` is a real package from the npm registry (not `file:`, `git:` or a link).
+- **Duplicate signups:** two signups at the same moment, `DupNNN@x.test` and `dupNNN@X.test`, leave exactly one row where `lower(email)` matches. Lowercase emails at signup *and* login.
+- **Orphans:** `orders.user_id` has a foreign key to `users`, and no order points to a user that doesn't exist.
+- **Sale time:** the admin form sends `startsAt: "2027-01-26T00:00"` (India time, no zone) to `POST /api/admin/sale`. The `sales.starts_at` column must be `timestamptz` holding `2027-01-25T18:30:00Z`.
+- **Hindi and emoji:** the seller creates a product named `पनीर 🧀 <number>`; the database and `GET /api/products/<id>` return exactly that name.
 
 ## Stuck?
 
-**Hint:** For SSRF, look up the hostname first (`dns.lookup` with `all: true`), refuse loopback, private (10.x, 172.16–31.x, 192.168.x), link-local (169.254.x) and IPv6 loopback/private addresses, and fetch with `redirect: "manual"`. For uploads, check the first bytes of the file (PNG starts with `89 50 4E 47`, JPEG with `FF D8 FF`, WebP with `RIFF....WEBP`), not the filename.
+**Times shifted by 5½ hours after the change?** Your database session isn't in UTC (Neon is; a local Postgres in India often isn't), and Prisma sends times without a zone. Run `ALTER DATABASE <your db> SET timezone TO 'UTC'` once.
+
+**Hint:** If the unique index fails to build, you already have duplicate emails. Find them with `SELECT lower(email), count(*) FROM users GROUP BY 1 HAVING count(*) > 1`, decide which account to keep, and merge them before adding the index. Same for foreign keys: find orphan rows first and fix them (re-running `npm run db:seed` puts the sample users back).
 
 **Still stuck?** A fix walkthrough video for this day is available in the course app.

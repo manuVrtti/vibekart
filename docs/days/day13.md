@@ -29,6 +29,14 @@ Lab steps:
 
 **Check passes when:** Orders respond in under 1 second with email down, email arrives after it recovers, failing job lands in the dead letter queue.
 
+Review questions (yes/no, shown in the day page):
+- Does Place Order respond before the email is sent?
+- Does every outside call have a timeout?
+- Is there a lock so the cron job can’t run twice at once?
+- Then ask your AI: “Explain this change to me like I’m new: what changed, why, and what could break.”
+
+Tomorrow: Day 14 · Webhooks and money (Webhooks & payments)
+
 ---
 
 ## Break-it scripts

@@ -2,7 +2,7 @@
 
 Every prompt from the course, in day order. Replace anything in <angle brackets> with your own details.
 
-## Day 0 · Start here: the 21-day map and your VibeKart (Production readiness)
+## Day 0 · Your first day at VibeKart (Production readiness)
 
 ```
 Explain this codebase to me before we change anything. List every page, every API route, every database table and every outside service it talks to. For each piece of code, tell me whether it runs in the browser or on the server. Don’t change any files.
@@ -26,16 +26,16 @@ Before you change anything, create a new branch called fix/<issue>. Make the sma
 Here is the full error and stack trace: <paste>. Don’t write a fix yet. First explain in plain words what the error means, which file and line it points to, and the two most likely causes. Then tell me what to log or check to confirm which cause it is.
 ```
 
-## Day 4 · Logins attackers love (Authentication & login security) · Part A · Passwords and sessions
+## Day 4 · Logins attackers love (Authentication & social login) · Part A · Passwords and sessions
 
 ```
 Review how this app stores passwords and sessions. Switch password hashing to argon2 or bcrypt and re-hash old hashes on the next login. Store the session in an HttpOnly, Secure, SameSite=Lax cookie instead of localStorage. Make access tokens expire in 15 minutes with a rotating refresh token, and make logout revoke the session on the server. List any place a password or token could end up in logs.
 ```
 
-## Day 4 · Logins attackers love (Authentication & login security) · Part B · Login flows attackers love
+## Day 4 · Logins attackers love (Authentication & social login) · Part B · Login flows attackers love
 
 ```
-Add abuse protection to login, OTP and password reset. Allow 5 login tries per account per 15 minutes and 20 per IP, with a temporary lockout that grows each time. Allow 3 OTP sends per phone number per 10 minutes. Make reset tokens single-use and expire in 15 minutes. Return the same message whether or not the email exists. Put every limit in a config file I can change.
+Add abuse protection to login, OTP and password reset. Allow 5 login tries per account per 15 minutes and 20 per IP, with a temporary lockout that grows each time. Allow 3 OTP sends per phone number per 10 minutes. Make reset tokens single-use and expire in 15 minutes. Return the same message whether or not the email exists. For Google and GitHub login, only link to an existing account when the provider confirms the email is verified, and check the state value on the callback. Put every limit in a config file I can change.
 ```
 
 ## Day 5 · Who can see what (Authorization: IDOR & RLS)
@@ -56,22 +56,22 @@ Find every place this app takes user input: body, query, params, headers and fil
 Harden this app against browser attacks. Make sure no user content is rendered as raw HTML; sanitise where rich text is needed. Add security headers: a Content-Security-Policy without unsafe-inline, frame-ancestors ‘none’, HSTS, X-Content-Type-Options and Referrer-Policy. Restrict CORS to <my domains>. Add CSRF protection to every route that changes data, and make ?next= accept only relative paths.
 ```
 
-## Day 7 · Secrets, uploads and packages (Encryption & supply-chain security) · Part A · Secrets and encryption
+## Day 7 · Design your data (Schema design & migrations)
+
+```
+Review this schema. Point out duplicated data, missing foreign keys, missing unique constraints, and time columns without a time zone. Then write migrations, each with an up and a down step, that add foreign keys with sensible ON DELETE rules, a unique index on lower(email), and convert times to timestamptz. Don’t drop any data, and explain each migration in one line.
+```
+
+## Day 8 · Secrets, uploads and packages (Encryption & supply-chain security) · Part A · Secrets and encryption
 
 ```
 Make this app redirect all HTTP to HTTPS and send an HSTS header. Encrypt the PAN column at field level with a key from an environment variable, and migrate the existing rows. Add an audit_log table that records actor, action, target, time and IP for every admin action. Write a short runbook for rotating the database password without downtime.
 ```
 
-## Day 7 · Secrets, uploads and packages (Encryption & supply-chain security) · Part B · Uploads, packages and bots
+## Day 8 · Secrets, uploads and packages (Encryption & supply-chain security) · Part B · Uploads, packages and bots
 
 ```
 Check every package in package.json: does it exist on the npm registry, how many weekly downloads does it have, when was it last updated, and does it have known vulnerabilities? Flag anything suspicious and don’t install anything new. Then add upload limits: 5 MB max, images only (checked by file content), re-encode images, private storage. Block private and internal IP addresses in the fetch-by-URL feature.
-```
-
-## Day 8 · Design your data (Schema design & migrations)
-
-```
-Review this schema. Point out duplicated data, missing foreign keys, missing unique constraints, and time columns without a time zone. Then write migrations, each with an up and a down step, that add foreign keys with sensible ON DELETE rules, a unique index on lower(email), and convert times to timestamptz. Don’t drop any data, and explain each migration in one line.
 ```
 
 ## Day 9 · Fast queries (Indexing & query performance)
@@ -113,7 +113,7 @@ Place Order currently sends the email, creates the invoice and notifies the sell
 ## Day 14 · Webhooks and money (Webhooks & payments) · Part A · Webhooks, real-time and email
 
 ```
-Secure the payment webhook: verify the provider’s signature and timestamp using the official SDK, reject anything invalid with 401, store each event ID and skip duplicates, respond 200 immediately and process the event in a background job. Then list the exact SPF, DKIM and DMARC DNS records I need for <domain> with <email provider>.
+Secure the payment webhook: verify the provider’s signature and timestamp using the official SDK, reject anything invalid with 401, store each event ID and skip duplicates, respond 200 immediately and process the event in a background job. If I own a domain, also list the exact SPF, DKIM and DMARC DNS records I need for <domain> with <email provider>.
 ```
 
 ## Day 14 · Webhooks and money (Webhooks & payments) · Part B · Taking money
@@ -182,7 +182,7 @@ Replace console.log with a structured JSON logger that adds a request ID, route,
 Add /healthz (liveness, no dependencies) and /readyz (checks the database and queue with a 2-second timeout). Draft an SLO document for availability and checkout latency with realistic targets for a small startup. Then, from this incident timeline <paste>, write a blameless postmortem: summary, impact, timeline, root cause, what went well, and action items with owners.
 ```
 
-## Day 21 · Capstone: the final audit (Production-readiness audit)
+## Day 21 · Launch day: the final audit (Production-readiness audit)
 
 ```
 Act as a senior reviewer. Audit this app for production readiness using this checklist: <paste the course checklist>. For each item, say pass, fail or unsure, with the file and line as evidence. Don’t fix anything yet. Rank the failures by risk to users and to the business.

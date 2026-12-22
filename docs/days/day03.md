@@ -29,6 +29,14 @@ Lab steps:
 
 **Check passes when:** Order totals correct, bad input returns an error instead of success, SPEC.md has goal, constraints and acceptance tests.
 
+Review questions (yes/no, shown in the day page):
+- Did the AI explain the cause before changing any code?
+- Did the fix touch only a few files?
+- Repeat the steps that caused the bug. Does the error still appear? (should be No)
+- Then ask your AI: “Explain this change to me like I’m new: what changed, why, and what could break.”
+
+Tomorrow: Day 4 · Logins attackers love (Authentication & social login)
+
 ---
 
 ## What the check expects

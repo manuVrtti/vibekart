@@ -1,7 +1,7 @@
 // Day 19 · Test it, ship it safely (CI/CD & feature flags)
 // Check passes when: CI required on main, planted bug fails CI, checkout E2E test exists, previews don't use the
 // production database. About 10% of test users see the new checkout, kill switch works within 60 seconds, rollback
-// drill passes, domain serves HTTPS.
+// drill passes. Bonus: your domain serves HTTPS.
 import fs from "fs";
 import path from "path";
 import { pathToFileURL } from "url";

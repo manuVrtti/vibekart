@@ -51,6 +51,14 @@ Lab check:
 
 **Check passes when:** Price changes show within seconds, memory stays flat over a 10-minute run, p95 under target, load-test result saved in the repo. Sessions survive across instances, an order in progress completes after SIGTERM, a 20× spike test keeps errors under 1%.
 
+Review questions (yes/no, shown in the day page):
+- Is anything that should be shared (sessions, counters) still kept in server memory? (should be No)
+- Is the cache cleared when a product is updated?
+- Is there a SIGTERM handler that finishes in-flight requests?
+- Then ask your AI: “Explain this change to me like I’m new: what changed, why, and what could break.”
+
+Tomorrow: Day 19 · Test it, ship it safely (CI/CD & feature flags)
+
 ---
 
 ## Break-it scripts

@@ -1,6 +1,6 @@
 # Day 10 · Two people, one item (Transactions & race conditions)
 
-_Module 3 · Data (Days 8–11)_
+_Module 3 · Data & Secrets (Days 7–11)_
 
 Check command: `npm run check:day10`
 
@@ -26,6 +26,14 @@ Lab steps:
 - Check it: npm run check:day10.
 
 **Check passes when:** Stock never below zero, three identical requests with one key create one order, a failure mid-checkout leaves no half order.
+
+Review questions (yes/no, shown in the day page):
+- Are the stock check, stock update and order creation inside one transaction?
+- Does POST /orders read an Idempotency-Key?
+- Did the AI add the 500-buyers test?
+- Then ask your AI: “Explain this change to me like I’m new: what changed, why, and what could break.”
+
+Tomorrow: Day 11 · Protect your users’ data (Backups & data privacy)
 
 ---
 

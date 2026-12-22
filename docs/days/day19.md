@@ -43,12 +43,22 @@ Put the new checkout behind a feature flag that turns on for 10% of users, chose
 ```
 Lab steps:
 - Break it: ship a bad version and time how long it takes to get back.
-- Fix it: use the prompt; connect a custom domain with HTTPS.
+- Fix it: use the prompt.
+- Bonus (only if you own a domain): connect it to your app with HTTPS.
 
 Lab check:
 - Check it: npm run check:day19 (checks both parts).
 
-**Check passes when:** CI required on main, planted bug fails CI, checkout E2E test exists, previews don’t use the production database. About 10% of test users see the new checkout, kill switch works within 60 seconds, rollback drill passes, domain serves HTTPS.
+**Check passes when:** CI required on main, planted bug fails CI, checkout E2E test exists, previews don’t use the production database. About 10% of test users see the new checkout, kill switch works within 60 seconds, rollback drill passes. Bonus: your domain serves HTTPS.
+_Items marked Bonus are optional (need a learner-owned domain): show them separately, never count them in the score or certification._
+
+Review questions (yes/no, shown in the day page):
+- Do the tests fail when you break the discount code on purpose?
+- Is the new checkout off for most users by default?
+- Does ROLLBACK.md list the exact steps?
+- Then ask your AI: “Explain this change to me like I’m new: what changed, why, and what could break.”
+
+Tomorrow: Day 20 · Watch it, fix it when it breaks (Monitoring & incident response)
 
 ---
 
@@ -61,7 +71,7 @@ Lab check:
 
 `attack:day19-discount-bug` changes `applyPercent` in `src/lib/money.ts` so every order is 100% off, and runs `npm test`. Today `npm test` only prints "No tests yet", so it passes. Undo it with `npm run attack:day19-discount-bug -- --undo`.
 
-The repo already has `.github/workflows/checks.yml` with two jobs: **test** runs `npm test` (make this one required), and **hardening-score** runs the full check and shows your score. It never blocks a merge.
+The repo already has `.github/workflows/checks.yml` with two jobs: **test** runs `npm test` (make this one required), and **launch-readiness** runs the full check and shows your score. It never blocks a merge.
 
 ## What the check expects
 
@@ -73,7 +83,7 @@ The repo already has `.github/workflows/checks.yml` with two jobs: **test** runs
 - **Part B · Kill switch:** the admin sets `assistant_enabled` to `false` (`PUT /api/admin/settings`). Within 60 seconds the assistant answers 503 or says it's turned off. The check turns it back on afterwards.
 - **Part B · ROLLBACK.md:** has Steps, Commands (with a command in a code block) and Verify sections, with no `<placeholders>` left.
 - **Part B · Rollback drill:** MANUAL.
-- **Part B · HTTPS:** `DEPLOY_URL` in `.env.local` starts with `https://` and answers 200. The free `*.vercel.app` address counts.
+- **Part B · Bonus, your own domain:** only if you own one. `DEPLOY_URL` in `.env.local` is `https://<your domain>` and answers 200. It never counts toward your score.
 
 ## Stuck?
 

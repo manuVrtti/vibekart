@@ -43,6 +43,7 @@
     "attack:day04-otp-flood": "tsx attacks/day04-otp-flood.ts",
     "attack:day04-read-token": "tsx attacks/day04-read-token.ts",
     "attack:day04-reset-twice": "tsx attacks/day04-reset-twice.ts",
+    "attack:day04-social-takeover": "tsx attacks/day04-social-takeover.ts",
     "attack:day05-admin-as-customer": "tsx attacks/day05-admin-as-customer.ts",
     "attack:day05-idor": "tsx attacks/day05-idor.ts",
     "attack:day05-public-key": "tsx attacks/day05-public-key.ts",
