@@ -1,6 +1,6 @@
 # Day 0 setup
 
-About 30 minutes. At the end you will have VibeKart running on your laptop, a live copy on the internet, and your starting hardening score.
+About 30 minutes. At the end you will have VibeKart running on your laptop, your first green check, and your starting launch-readiness score.
 
 Everything here is free. You only install **Node.js** and **Git**.
 
@@ -15,7 +15,8 @@ On Windows, use PowerShell or Git Bash. The commands below are the same in both,
 
 - **GitHub** (https://github.com): your code lives here.
 - **Neon** (https://neon.tech): your Postgres database.
-- **Vercel** (https://vercel.com): sign up with your GitHub account. It puts your app online.
+
+You create a Vercel account on Day 1, when you put the app online.
 
 Razorpay isn't needed. VibeKart comes with a fake Razorpay. If you want to try the real test-mode checkout later, see "Real Razorpay test mode" at the end.
 
@@ -42,7 +43,7 @@ npx playwright install chromium
 
 1. In Neon, create a project. For **Region**, pick **AWS Asia Pacific (Singapore)**, the closest to India.
 2. Open **Dashboard → Connect**. Turn **Connection pooling off** and copy the connection string. This is your **direct** string.
-3. Turn **Connection pooling on** and copy the string again (its host contains `-pooler`). Keep this **pooled** string for Vercel in step 7.
+3. Turn **Connection pooling on** and copy the string again (its host contains `-pooler`). Keep this **pooled** string for Vercel on Day 1.
 4. Go to **Branches → New branch**, name it `staging`, and copy its connection string (pooling off). You will use it on Day 11.
 
 ## 5. Your settings file
@@ -61,7 +62,7 @@ Open `.env.local` and fill in:
 | `AUTH_SECRET` | a long random string. Make one with: `node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"` |
 | `CRON_SECRET` | another random string (same command) |
 
-`.env.local` stays on your computer. Git ignores it.
+This is the ".env" file the videos talk about. In VibeKart its name is `.env.local`: it stays on your computer and Git ignores it. Type the database URL in yourself. Never put it in the code or paste it into a chat.
 
 ## 6. Fill the database and start the app
 
@@ -82,21 +83,21 @@ npm run dev
 
 Open http://localhost:3000 and log in as `usera@vibekart.test` / `UserA@123`. Add something to the cart and check out with the coupon `WELCOME10`. The mock console at http://localhost:4000/console shows the emails VibeKart "sent".
 
-## 7. Deploy to Vercel
+## 7. Your first green tick
 
-1. In Vercel, click **Add New → Project** and import your `vibekart` fork.
-2. Before you click Deploy, open **Environment Variables** and add:
-   - `DATABASE_URL`: the **pooled** string from step 4.3 (serverless apps need pooling)
-   - `DIRECT_URL`: the **direct** string
-   - `AUTH_SECRET` and `CRON_SECRET`: **new** random values, different from your laptop's
-   - `APP_URL`: leave it for now; set it to your live URL after the first deploy
-3. Click **Deploy**. The database already has its tables because you ran `npm run db:migrate` in step 6. Always run migrations **before** the new code goes live.
-4. Open the live URL and check that the home page and a product page load. **Check the live site after every deploy.**
-5. Copy the live URL into `.env.local` as `DEPLOY_URL=https://<your-app>.vercel.app`.
+Keep `npm run dev` running. In another terminal:
 
-The live site has no mock services: they run only on your laptop. On the live site you can browse, search and log in. Checkout, emails and the assistant work on your laptop (`npm run dev` + `npm run mocks`). That's expected.
+```
+npm run check:day0
+```
 
-## 8. Your first check
+It opens http://localhost:3000/health and looks for **database: connected**. Open that page yourself too.
+
+## 8. Basics tour
+
+Log in, open DevTools (F12) → **Network**, and add an item to the cart. Click the `cart` request: you can read what the browser sent and the JSON the server answered.
+
+## 9. Your starting score
 
 Keep `npm run mocks` and `npm run dev` running, and in a third terminal:
 
@@ -104,11 +105,27 @@ Keep `npm run mocks` and `npm run dev` running, and in a third terminal:
 npm run check
 ```
 
-You will see a wall of red. The number at the bottom is your **starting hardening score**, usually around 5/100. It's saved in `.vibekart/score-history.json`.
+It takes 5 to 10 minutes. You will see a wall of red. That's expected. The number at the bottom is your **starting launch-readiness score**, usually around 5/100. It's saved in `.vibekart/score-history.json`.
 
-## 9. Before Day 1
+Day 0 is done. The next section is for Day 1.
 
-Write down three things in an app you have built before that you are **not sure about** (for example "where my API key lives" or "what happens if two people buy at once"). You will tick them off during the course.
+---
+
+## Day 1: deploy to Vercel
+
+Do this on Day 1, after you have moved the secrets to the server. Create a free **Vercel** account (https://vercel.com): sign up with your GitHub account.
+
+1. In Vercel, click **Add New → Project** and import your `vibekart` fork (push your Day 1 changes first).
+2. Before you click Deploy, open **Environment Variables** and add:
+   - `DATABASE_URL`: the **pooled** string from step 4.3 above (serverless apps need pooling)
+   - `DIRECT_URL`: the **direct** string
+   - `AUTH_SECRET` and `CRON_SECRET`: **new** random values, different from your laptop's
+   - `APP_URL`: leave it for now; set it to your live URL after the first deploy
+3. Click **Deploy**. The database already has its tables because you ran `npm run db:migrate` on Day 0. Always run migrations **before** the new code goes live.
+4. Open the live URL and check that the home page and a product page load. **Check the live site after every deploy.**
+5. Copy the live URL into `.env.local` as `DEPLOY_URL=https://<your-app>.vercel.app`. The Day 1 check opens it.
+
+The live site has no mock services: they run only on your laptop. On the live site you can browse, search and log in. Checkout, emails, the assistant and Google/GitHub login work on your laptop (`npm run dev` + `npm run mocks`). That's expected.
 
 ---
 

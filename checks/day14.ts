@@ -1,5 +1,5 @@
 // Day 14 · Webhooks and money (Webhooks & payments)
-// Check passes when: Forged webhook gets 401, replayed event processed once, test email passes SPF, DKIM and DMARC.
+// Check passes when: Forged webhook gets 401, replayed event processed once. Bonus: test email passes SPF, DKIM and DMARC.
 // Browser-only success doesn't mark the order paid, reconciliation fixes a dropped webhook, a double refund
 // refunds once.
 import dns from "dns/promises";

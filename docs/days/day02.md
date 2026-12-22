@@ -30,6 +30,14 @@ Lab steps:
 
 **Check passes when:** Auth check restored (endpoint returns 401 again), version tag and changelog present, lockfile committed.
 
+Review questions (yes/no, shown in the day page):
+- Did the AI work on a new branch, not main?
+- Does the diff remove any login or permission check? (should be No)
+- Did package.json get a package you didn’t ask for? (should be No)
+- Then ask your AI: “Explain this change to me like I’m new: what changed, why, and what could break.”
+
+Tomorrow: Day 3 · Debug like an engineer (Debugging)
+
 ---
 
 ## Diff review checklist

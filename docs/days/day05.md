@@ -1,6 +1,6 @@
 # Day 5 · Who can see what (Authorization: IDOR & RLS)
 
-_Module 2 · Security (Days 4–7)_
+_Module 2 · Security (Days 4–6)_
 
 Check command: `npm run check:day5`
 
@@ -28,6 +28,14 @@ Lab steps:
 - Check it: npm run check:day5.
 
 **Check passes when:** Cross-user requests return 403 or 404 on every endpoint, the public key returns only the user’s own rows, customers get 403 on admin routes.
+
+Review questions (yes/no, shown in the day page):
+- Does every query for orders and profiles now include the logged-in user’s ID?
+- Is the admin or service key used anywhere in app code? (should be No)
+- Do admin routes check the role on the server, not just hide a button?
+- Then ask your AI: “Explain this change to me like I’m new: what changed, why, and what could break.”
+
+Tomorrow: Day 6 · Never trust input (Injection, XSS & CSRF)
 
 ---
 

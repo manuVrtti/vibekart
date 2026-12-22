@@ -29,6 +29,7 @@ export default function LoginPage() {
       {error && <p className="text-red-600">{error}</p>}
       <button className="btn w-full">Login</button>
       <a href="/api/auth/google" className="block rounded border p-2 text-center">Continue with Google</a>
+      <a href="/api/auth/github" className="block rounded border p-2 text-center">Continue with GitHub</a>
       <div className="flex justify-between text-sm">
         <Link href="/login/otp">Login with OTP</Link>
         <Link href="/forgot-password">Forgot password?</Link>
