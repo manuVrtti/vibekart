@@ -1,11 +1,11 @@
-// Day 8 · Break it: two signups for the same email, typed differently, at the same moment.
-// Usage: npm run attack:day08-duplicate-signup
+// Day 7 · Break it: two signups for the same email, typed differently, at the same moment.
+// Usage: npm run attack:day07-duplicate-signup
 import { start } from "./lib";
 import { request } from "../checks/lib/http";
 import { sql } from "../checks/lib/db";
 
 async function main() {
-  start("Day 8 · Duplicate signup");
+  start("Day 7 · Duplicate signup");
   const stamp = Date.now();
   const emails = [`Priya${stamp}@Example.test`, `priya${stamp}@example.test`];
   const replies = await Promise.all(

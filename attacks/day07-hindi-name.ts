@@ -1,11 +1,11 @@
-// Day 8 · Break it: a seller saves a product called "पनीर 🧀".
-// Usage: npm run attack:day08-hindi-name
+// Day 7 · Break it: a seller saves a product called "पनीर 🧀".
+// Usage: npm run attack:day07-hindi-name
 import { start } from "./lib";
 import { loginAs, request } from "../checks/lib/http";
 import { sql } from "../checks/lib/db";
 
 async function main() {
-  start("Day 8 · Hindi and emoji in a product name");
+  start("Day 7 · Hindi and emoji in a product name");
   const seller = await loginAs("seller");
   const name = "पनीर 🧀";
   const created = await request("/api/seller/products", { method: "POST", body: { name, description: "Fresh paneer", category: "grocery", price: 99, stock: 0 }, session: seller });

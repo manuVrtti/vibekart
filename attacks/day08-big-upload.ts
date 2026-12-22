@@ -1,12 +1,12 @@
-// Day 7 · Break it: upload a 200 MB file as a product image.
-// Usage: npm run attack:day07-big-upload
+// Day 8 · Break it: upload a 200 MB file as a product image.
+// Usage: npm run attack:day08-big-upload
 import fs from "fs";
 import path from "path";
 import { start } from "./lib";
 import { loginAs, request } from "../checks/lib/http";
 
 async function main() {
-  start("Day 7 · A 200 MB upload");
+  start("Day 8 · A 200 MB upload");
   const seller = await loginAs("seller");
   const data = new Uint8Array(200 * 1024 * 1024);
   data.set([137, 80, 78, 71, 13, 10, 26, 10]);
