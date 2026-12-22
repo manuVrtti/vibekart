@@ -12,7 +12,7 @@ function inIndia(date: Date) {
 }
 
 const check: DayCheck = {
-  day: 8,
+  day: 7,
   title: "Design your data",
   items: [
     {

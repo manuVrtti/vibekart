@@ -50,7 +50,7 @@ async function upload(name: string, type: string, data: Uint8Array | string) {
 }
 
 const check: DayCheck = {
-  day: 7,
+  day: 8,
   title: "Secrets, uploads and packages",
   items: [
     {
