@@ -19,6 +19,9 @@ Hook: Last phone in stock. 500 people tap Buy at once. Stock: −37. And a buyer
 Learner prompt:
 ```
 Make checkout safe under concurrency. Wrap the stock check, stock decrement and order creation in one transaction, using an atomic update (stock = stock - 1 WHERE stock > 0) so stock can never go negative. Add an Idempotency-Key header on POST /orders, backed by a table, so retries return the first result. Write a test that fires 500 parallel purchases at 1 item in stock.
+
+If the payment provider fails, leave no order and put the stock back.
+Make the checkout page send one key per checkout and disable the button after the first tap.
 ```
 Lab steps:
 - Break it: run the 500-buyers script and the triple-submit script.
@@ -51,6 +54,8 @@ Both scripts use the `checker@vibekart.test` account and put the stock back when
 - **Last item:** the check sets the stock of product 11 to 1, puts it in the checker's cart and sends 500 `POST /api/orders` at once (each with its own `Idempotency-Key`). Stock must stay at 0 or more and exactly one order must be created.
 - **Idempotency:** three `POST /api/orders` at the same moment with the same `Idempotency-Key` header create one order. Two keys from different users must never clash.
 - **Half orders:** the fake Razorpay is switched to fail order creation. `POST /api/orders` must answer with an error, leave no new order row, and leave the stock as it was.
+
+**Not in the check: the checkout page itself.** The check sends its own keys, so it can be green while the real page still sends none. Open `/checkout` and tap the pay button three times quickly. You should get one order. If you get three, make `src/app/checkout/page.tsx` create one key per checkout, send it on every tap, and disable the button after the first tap.
 
 ## Stuck?
 

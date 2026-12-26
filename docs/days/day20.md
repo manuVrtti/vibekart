@@ -4,6 +4,8 @@ _Module 7 · Ship & Operate (Days 19–20)_
 
 Check command: `npm run check:day20` (covers Part A and Part B)
 
+You can do Part A and Part B in two sittings. After Part A, the Part B items are still red. That is expected.
+
 _Logs, errors, dashboards and alerts, then what to do on the day it goes down anyway._
 
 ## Part A · See problems before users tweet
@@ -21,7 +23,13 @@ Hook: Checkout has been failing for six hours. You find out from a tweet. (Illus
 Learner prompt:
 ```
 Replace console.log with a structured JSON logger that adds a request ID, route, user ID (not email) and duration to every line and redacts secrets. Add <Sentry> for error tracking on frontend and backend. Suggest a dashboard with error rate, p95 latency and traffic, plus two alerts: error rate over 2% for 5 minutes, and p95 over 1.5 seconds.
+
+Give background jobs a request ID too.
+Show me 5 sample log lines.
 ```
+
+Replace `<Sentry>` with `Sentry`.
+
 Lab steps:
 - Break it: the check script causes three hidden failures in your staging app.
 - Fix it: use the prompt, then find all three failures using only your own logs and dashboards.
@@ -40,7 +48,12 @@ Hook: 20 October 2025: a problem in one AWS region took down apps around the wor
 Learner prompt:
 ```
 Add /healthz (liveness, no dependencies) and /readyz (checks the database and queue with a 2-second timeout). Draft an SLO document for availability and checkout latency with realistic targets for a small startup. Then, from this incident timeline <paste>, write a blameless postmortem: summary, impact, timeline, root cause, what went well, and action items with owners.
+
+Show me /readyz answering 503 when the database is off.
 ```
+
+Use it in two parts: health checks and the SLO first, then the postmortem after the drill. Replace `<paste>` with your own real timeline.
+
 Lab steps:
 - Break it: game day: the check script takes your staging database offline for 10 minutes.
 - Fix it: set up an uptime monitor and status page before it starts; update the status page during it; write the postmortem after.
@@ -70,7 +83,12 @@ Tomorrow: Day 21 · Launch day: the final audit (Production-readiness audit)
 
 The hidden-failures script also sends a little traffic as test shoppers, so the failures show up in your logs. Your app's log lines go to the fake log tool, which writes them to `logs/collector.log`.
 
-The game day script starts a production copy on port 3300 whose database connection goes through a small local proxy, then cuts the proxy. Point your uptime monitor at that copy's `/readyz` before you start. On your deployed app, do the same game day with your host's database settings, not with this script.
+The game day script starts a production copy on port 3300 whose database connection goes through a small local proxy, then cuts the proxy. That copy runs on your laptop, so an outside uptime monitor can't see it. Set up two monitors before you start:
+
+1. **The real one:** your live site's `/readyz`. Deploy your health checks first.
+2. **An alert test:** a wrong link on purpose, such as `/readyz-test` on your live site. It should alert you within a few minutes. Write down when the alert arrives, then delete this monitor.
+
+During the drill, watch `/healthz` and `/readyz` in the script's window and use its times for your status page and postmortem.
 
 ## What the check expects
 

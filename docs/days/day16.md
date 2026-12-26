@@ -20,7 +20,14 @@ Hook: The assistant goes viral on Reddit overnight. In the morning: a ₹3 lakh 
 Learner prompt:
 ```
 Add cost controls to every LLM call: log input and output tokens and cost per request with the user ID; enforce daily limits per plan (free 20 messages, pro 200); trim chat history to the last 10 messages plus a summary; set a 15-second timeout with a fallback to <smaller model>; retry 429s with backoff; stream responses; cache answers to identical non-personal questions for 24 hours.
+
+Include the review summary button.
+Keep the total time for one answer under 20 seconds.
+Put the prompt version in the cache key.
 ```
+
+Replace `<smaller model>` with `vibe-small`.
+
 Lab steps:
 - Break it: run the flood script against the fake provider and watch the cost meter; send a 200-message chat; simulate a provider outage.
 - Fix it: use the prompt, then set a spend cap in the provider console.

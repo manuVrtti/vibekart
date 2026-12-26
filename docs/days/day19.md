@@ -4,6 +4,8 @@ _Module 7 · Ship & Operate (Days 19–20)_
 
 Check command: `npm run check:day19` (covers Part A and Part B)
 
+You can do Part A and Part B in two sittings. After Part A, the Part B items are still red. That is expected.
+
 _Tests that can fail, a pipeline that blocks bad code, and releases you can switch off or roll back._
 
 ## Part A · Tests and pipelines
@@ -22,6 +24,11 @@ Hook: Friday, 7 PM: a tiny change to the discount code goes straight to producti
 Learner prompt:
 ```
 Write tests for checkout: unit tests for pricing and discounts (including 0%, 100% and invalid codes), an integration test for POST /orders against a test database, and one Playwright test for the full checkout. Add a GitHub Actions workflow that runs them on every pull request. Before you finish, break the discount logic on purpose and confirm the tests fail.
+
+Keep npm test to unit tests only, because the required CI job has no database.
+Put integration and E2E tests in separate commands and a separate job.
+Keep applyPercent in src/lib/money.ts.
+Tell me before adding any package.
 ```
 Lab steps:
 - Break it: push the discount bug; nothing stops it.
@@ -40,7 +47,12 @@ Hook: 19 July 2024: a faulty CrowdStrike update reached millions of Windows mach
 Learner prompt:
 ```
 Put the new checkout behind a feature flag that turns on for 10% of users, chosen consistently by user ID. Add a kill switch for the AI assistant that can be flipped from an admin setting without a deploy and takes effect within 60 seconds. Write ROLLBACK.md with the exact steps and commands to return to the previous version on <host>.
+
+Show me a test that about 10% of 1,000 user IDs get the flag.
 ```
+
+Replace `<host>` with `Vercel`.
+
 Lab steps:
 - Break it: ship a bad version and time how long it takes to get back.
 - Fix it: use the prompt.
@@ -84,6 +96,8 @@ The repo already has `.github/workflows/checks.yml` with two jobs: **test** runs
 - **Part B · ROLLBACK.md:** has Steps, Commands (with a command in a code block) and Verify sections, with no `<placeholders>` left.
 - **Part B · Rollback drill:** MANUAL.
 - **Part B · Bonus, your own domain:** only if you own one. `DEPLOY_URL` in `.env.local` is `https://<your domain>` and answers 200. It never counts toward your score.
+
+**Keep `npm test` to unit tests.** The required `test` job on GitHub has no database, so a test that needs one would block every pull request. Put integration and browser tests in their own commands and their own job. The browser test needs the `@playwright/test` package. Without it, `npm run build` can fail.
 
 ## Stuck?
 

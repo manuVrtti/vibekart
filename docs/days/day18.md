@@ -4,6 +4,8 @@ _Module 6 · Performance, Scale & Polish (Days 17–18)_
 
 Check command: `npm run check:day18` (covers Part A and Part B)
 
+You can do Part A and Part B in two sittings. After Part A, the Part B items are still red. That is expected.
+
 _Cache what’s read often, find what’s slow, then add servers safely when the crowd arrives._
 
 ## Part A · Fast on the server
@@ -21,7 +23,12 @@ Hook: During a sale, the product page hits the database 2,000 times a second for
 Learner prompt:
 ```
 Profile <route> under load and show me where the time goes. Cache product reads in <Redis or in-memory> with a 5-minute TTL, and invalidate the cache whenever a product is updated. Look for memory leaks: global collections that only grow, intervals or listeners that are never cleared. Use the load script (npm run load) to send 200 users at once to <route>, and show me the before and after results.
+
+Never use the cache to decide stock at checkout.
 ```
+
+Replace `<route>` with `GET /api/products/1`, and `<Redis or in-memory>` with `in-memory for now`.
+
 Lab steps:
 - Break it: run npm run load; hit the leaking endpoint; change a price and see the old one.
 - Fix it: use the prompt; take a heap snapshot to confirm the leak is gone.
@@ -41,7 +48,12 @@ Hook: VibeKart is featured on a TV show. 40× traffic in five minutes. One serve
 Learner prompt:
 ```
 Make this app safe to run on several instances. Find everything stored in server memory or on local disk (sessions, uploads, caches, rate-limit counters) and move it to <Redis, object storage or the database>. Add a SIGTERM handler that stops accepting new requests, finishes in-flight ones within 25 seconds, then exits. Then I’ll test it with npm run two-servers, which runs two copies of the app behind a simple load balancer.
+
+Keep the limits and cache times the same.
 ```
+
+Replace `<Redis, object storage or the database>` with `the database`, or with `Upstash Redis` if you made a free account.
+
 Lab steps:
 - Break it: run npm run two-servers (two copies of the app behind a load balancer); log in and get logged out; send SIGTERM during an order.
 - Fix it: use the prompt and repeat both tests.
@@ -74,6 +86,8 @@ Tomorrow: Day 19 · Test it, ship it safely (CI/CD & feature flags)
 `npm run load` builds the app, starts a production copy on port 3150 and sends 200 users at `/api/products/1` for 10 minutes, each sending about one request a second (like real shoppers). It saves the result (requests, errors, p50, p95 and memory) in `load-results/`. Try a short run first: `npm run load -- --users 50 --minutes 1`. Other routes: `npm run load -- --route "/api/products?page=2"`. To find your breaking point, remove the pacing: `npm run load -- --rate 0`.
 
 `npm run two-servers` runs copies on ports 3001 and 3002 behind a round-robin load balancer on http://localhost:3000. Stop your dev server first. Type `term 1` or `term 2` in that window to send SIGTERM to one copy.
+
+**Plan your time:** the full `npm run load` takes 10 minutes, plus the build. Do the 1-minute run first, and start the full one when you can leave the laptop alone.
 
 ## What the check expects
 

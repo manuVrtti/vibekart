@@ -4,6 +4,8 @@ _Module 3 · Data & Secrets (Days 7–11)_
 
 Check command: `npm run check:day11` (covers Part A and Part B)
 
+You can do Part A and Part B in two sittings. After Part A, the Part B items are still red. That is expected.
+
 _Backups you have actually restored, files that aren’t public by accident, and your users’ rights over their data._
 
 ## Part A · Don’t lose data
@@ -20,6 +22,8 @@ Hook: July 2025: an AI coding agent deleted a company’s production database du
 Learner prompt:
 ```
 Don’t run any destructive commands. Instead: write a step-by-step restore runbook for our database host, change order deletion to a soft delete with a deleted_at column (and filter it in every query), and switch file access to a private bucket with signed URLs that expire in 5 minutes. List every place that currently serves files publicly.
+
+Show me the diff file by file.
 ```
 Lab steps:
 - Break it: the check script truncates orders on your staging branch; list the public bucket; guess another user’s invoice URL.
@@ -41,6 +45,9 @@ Learner prompt:
 ```
 Find every place this app logs or sends personal data: phone, email, address, OTP and IP. Add a redaction step to the logger. Add a delete-my-account flow that removes personal data and anonymises orders we must keep for tax, and an export endpoint that returns only the user’s own data as JSON. Then list exactly what personal data we collect and where it goes, so I can write an honest privacy page.
 ```
+
+The consent banner is not in this prompt. Ask for it separately.
+
 Lab steps:
 - Break it: search your logs for phone numbers and OTPs; try to delete your account; watch analytics fire before consent.
 - Fix it: use the prompt, add a consent banner that gates analytics, and write the privacy page from the list.
@@ -71,7 +78,17 @@ Tomorrow: Day 12 · APIs other people can use (REST API design & rate limiting)
 | Try to delete your account | `npm run attack:day11-delete-account` |
 | Watch analytics fire before consent | `npm run attack:day11-analytics-before-consent` |
 
-**Restore:** in Neon, open the `staging` branch → **Restore** (or create a branch from a point in time) and pick a moment **before** the time the truncate script printed. Restore into a **new** branch, then put that branch's connection string in `RESTORED_DATABASE_URL`.
+**Before you start: make a fresh `staging` branch.** In Neon, go to **Branches → New branch**, name it `staging`, and choose your main branch as the parent (Neon may call it `main` or `production`), with its current data. Put its connection string (pooling off) in `STAGING_DATABASE_URL`. If you have an older `staging` branch, delete it and make a new one: an old copy can be empty. Wait a minute or two before you run the truncate script, so there is a moment to go back to.
+
+**Restore:**
+
+1. In Neon, create another **new branch**. This time choose **`staging`** as the parent, because that is the branch that lost its data.
+2. Choose a past point in time: just **before** the time the truncate script printed, and after you made `staging`.
+3. Put the new branch's connection string (pooling off) in `RESTORED_DATABASE_URL`.
+
+Do this on the same day. Neon's free plan keeps only a few hours of history.
+
+**Different from the video:** the video makes the recovery branch from `main`. The check passes that way too, because `staging` was a fresh copy of `main`. Restore from `staging` anyway: in a real accident, the database that lost its data is the one you have to bring back.
 
 **Never give an AI agent your production database URL.** Let it write the runbook; you run the commands.
 

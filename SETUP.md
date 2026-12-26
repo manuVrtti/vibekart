@@ -44,7 +44,6 @@ npx playwright install chromium
 1. In Neon, create a project. For **Region**, pick **AWS Asia Pacific (Singapore)**, the closest to India.
 2. Open **Dashboard → Connect**. Turn **Connection pooling off** and copy the connection string. This is your **direct** string.
 3. Turn **Connection pooling on** and copy the string again (its host contains `-pooler`). Keep this **pooled** string for Vercel on Day 1.
-4. Go to **Branches → New branch**, name it `staging`, and copy its connection string (pooling off). You will use it on Day 11.
 
 ## 5. Your settings file
 
@@ -58,9 +57,10 @@ Open `.env.local` and fill in:
 |---|---|
 | `DATABASE_URL` | the **direct** string from step 4.2 |
 | `DIRECT_URL` | the same **direct** string |
-| `STAGING_DATABASE_URL` | the `staging` branch string from step 4.4 |
 | `AUTH_SECRET` | a long random string. Make one with: `node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"` |
 | `CRON_SECRET` | another random string (same command) |
+
+Leave `STAGING_DATABASE_URL` and `RESTORED_DATABASE_URL` empty. You fill them in on Day 11.
 
 This is the ".env" file the videos talk about. In VibeKart its name is `.env.local`: it stays on your computer and Git ignores it. Type the database URL in yourself. Never put it in the code or paste it into a chat.
 
@@ -115,17 +115,42 @@ Day 0 is done. The next section is for Day 1.
 
 Do this on Day 1, after you have moved the secrets to the server. Create a free **Vercel** account (https://vercel.com): sign up with your GitHub account.
 
-1. In Vercel, click **Add New → Project** and import your `vibekart` fork (push your Day 1 changes first).
-2. Before you click Deploy, open **Environment Variables** and add:
-   - `DATABASE_URL`: the **pooled** string from step 4.3 above (serverless apps need pooling)
-   - `DIRECT_URL`: the **direct** string
+1. Give the live site its own database, so a lab on your laptop can never touch it. In Neon, go to **Branches → New branch**, name it `live`, and choose your main branch as the parent (Neon may call it `main` or `production`). It starts as a copy, with the tables and the fake data.
+2. In Vercel, click **Add New → Project** and import your `vibekart` fork (push your Day 1 changes first).
+3. Before you click Deploy, open **Environment Variables** and add:
+   - `DATABASE_URL`: the **pooled** string of the `live` branch (serverless apps need pooling)
+   - `DIRECT_URL`: the **direct** string of the `live` branch
    - `AUTH_SECRET` and `CRON_SECRET`: **new** random values, different from your laptop's
    - `APP_URL`: leave it for now; set it to your live URL after the first deploy
-3. Click **Deploy**. The database already has its tables because you ran `npm run db:migrate` on Day 0. Always run migrations **before** the new code goes live.
-4. Open the live URL and check that the home page and a product page load. **Check the live site after every deploy.**
-5. Copy the live URL into `.env.local` as `DEPLOY_URL=https://<your-app>.vercel.app`. The Day 1 check opens it.
+4. Click **Deploy**. The `live` branch already has its tables, because it is a copy of the database you set up on Day 0.
+5. Open the live URL and check that the home page and a product page load. **Check the live site after every deploy.**
+6. Copy the live URL into `.env.local` as `DEPLOY_URL=https://<your-app>.vercel.app`. The Day 1 check opens it.
 
-The live site has no mock services: they run only on your laptop. On the live site you can browse, search and log in. Checkout, emails, the assistant and Google/GitHub login work on your laptop (`npm run dev` + `npm run mocks`). That's expected.
+The live site has no mock services: they run only on your laptop. On the live site you can browse, search and log in. Checkout, emails, the assistant and Google/GitHub login work on your laptop (`npm run dev` + `npm run mocks`). That's expected. Show those parts from your laptop in your demo.
+
+**When a later day adds a migration**, run it on the `live` branch too, **before** you deploy the new code. `npm run db:migrate` uses `DIRECT_URL`, and a value you set in the terminal wins over `.env.local`:
+
+Git Bash, Mac or Linux:
+
+```
+DIRECT_URL="<live direct string>" npm run db:migrate
+```
+
+PowerShell:
+
+```
+$env:DIRECT_URL="<live direct string>"
+npm run db:migrate
+Remove-Item Env:DIRECT_URL
+```
+
+If a day also changes existing rows with a script (Day 8 encrypts the PAN numbers), run that script for the `live` branch as well, with the live site's own key.
+
+**Don't share the live link yet.** The site still has the course's planted problems, and its test passwords, including the admin's, are in the public README. Before you put the link in your portfolio, finish the course, then run this in Neon's SQL editor **on the `live` branch only**. It gives every test account a random password nobody knows:
+
+```
+UPDATE users SET password_hash = md5(random()::text) WHERE email LIKE '%@vibekart.test';
+```
 
 ---
 

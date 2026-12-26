@@ -20,6 +20,9 @@ Hook: December 2023: a car dealer’s website chatbot was talked into “agreein
 Learner prompt:
 ```
 Harden our shopping assistant. Write a system prompt that limits it to product and order questions, but don’t rely on the prompt alone: give it read-only tools only, have the server enforce prices and coupons, validate every response against a JSON schema, and answer policy questions only from our policy docs with citations (say “I don’t know” otherwise). Strip phone numbers and addresses before calling the model. Write 30 eval cases, including 10 injection attempts.
+
+Put each policy in the prompt as [slug] text.
+Show me the diff file by file.
 ```
 Lab steps:
 - Break it: run the injection suite (direct, and hidden inside a product review); ask policy questions it gets wrong; inspect what is sent to the provider.

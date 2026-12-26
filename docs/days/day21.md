@@ -45,7 +45,7 @@ Pass mark: 70 out of 100, with no critical errors such as a secret in the client
 
 ## What to bring
 
-- **Final check:** run `npm run check` on your fork and keep the output. The score covers every automatic item from Days 1–20. MANUAL and BONUS items are not in the score: your mentor asks about them in the demo. Your score history is in `.vibekart/score-history.json`.
+- **Final check:** run `npm run check` on your fork and keep the output. Do it before the live round: it can take about half an hour, and `npm run mocks` and `npm run dev` must both be running. The score covers every automatic item from Days 1–20. MANUAL and BONUS items are not in the score: your mentor asks about them in the demo. Your score history is in `.vibekart/score-history.json`.
 - **Live round:** your mentor gives you a copy of your app with one new problem planted (a variant of a bug from an earlier day) and the command that checks it. You have 30 minutes, AI help allowed. Use the habits from the course: reproduce it, read the diff, fix it, run the check.
 - **5-minute demo:** your architecture, your three best fixes, and one postmortem (your `POSTMORTEM.md` from Day 20 is fine).
 - **Checklist:** run the learner prompt above on an app you built before this course, using [CHECKLIST.md](../../CHECKLIST.md). Bring the list of what you would fix first.

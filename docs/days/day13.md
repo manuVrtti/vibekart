@@ -21,7 +21,13 @@ Hook: Place Order: the server sends the email, makes the invoice, notifies the s
 Learner prompt:
 ```
 Place Order currently sends the email, creates the invoice and notifies the seller before it responds. Move those three steps to background jobs using <a Postgres-based queue or your host’s queue>. Give every outside call a 5-second timeout, retries with exponential backoff and jitter (max 5), and a dead letter queue with an alert. Make each job safe to run twice. The order must respond in under 1 second even when email is down.
+
+Add a lock so the daily digest can never run twice at once.
+Show me the diff file by file.
 ```
+
+Replace the `<...>` part with `a Postgres-based queue`. Your Neon database is enough.
+
 Lab steps:
 - Break it: switch off the fake email service and time an order; send a job that always fails; watch the cron run overlap.
 - Fix it: use the prompt, then add a lock to the cron job.
@@ -56,6 +62,10 @@ You can also switch the email service off and on by hand in the mock console: ht
 - **Dead letters:** a new customer `always-fail@...` places an order. Within 90 seconds, `GET /api/admin/dead-letters` (as admin) must list the failed job: its JSON must contain the email address or the order id.
 
 The check runs your worker the way you run it: keep it running while you check (for example inside the dev server, or `npm run worker` in another terminal).
+
+The repo has no `npm run worker` command yet. If your AI builds a separate worker, ask it for the exact command that starts it.
+
+**Not in the check: the cron lock.** Run `npm run attack:day13-cron-overlap` again after your fix. The admin should get one digest email, not three.
 
 ## Stuck?
 

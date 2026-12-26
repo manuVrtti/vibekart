@@ -4,6 +4,8 @@ _Module 6 · Performance, Scale & Polish (Days 17–18)_
 
 Check command: `npm run check:day17` (covers Part A and Part B)
 
+You can do Part A and Part B in two sittings. After Part A, the Part B items are still red. That is expected.
+
 _Ship less, ship smaller, and make every screen usable by everyone and findable on Google._
 
 ## Part A · Fast on a 4G phone
@@ -21,6 +23,9 @@ Hook: VibeKart’s home page: 8 MB of images and 2.4 MB of JavaScript. On a ₹1
 Learner prompt:
 ```
 Run a bundle analysis and list the 10 biggest dependencies with lighter alternatives. Code-split routes, convert images to the framework’s image component with proper sizes and lazy loading, add long cache headers for hashed static files, debounce the search box by 300 ms, and add a CI check that fails if the main JavaScript bundle grows over 200 KB gzipped.
+
+Don't change how any page looks.
+Test login on a production build.
 ```
 Lab steps:
 - Break it: run Lighthouse in mobile mode; type in search and count the requests.
@@ -41,6 +46,9 @@ Hook: A blind user opens VibeKart with a screen reader: “button, button, butto
 Learner prompt:
 ```
 Review the checkout flow for accessibility: missing labels, missing alt text, buttons without names, focus order, colour contrast and keyboard traps. Fix them so the whole checkout works by keyboard alone. Add an error boundary around the reviews widget, custom 404 and 500 pages, page titles and meta descriptions, a sitemap and robots.txt.
+
+Use real buttons and links. Don't change the design.
+Show me the diff file by file.
 ```
 Lab steps:
 - Break it: run an axe scan; try checkout by keyboard only; view the app at 360 px.
@@ -83,6 +91,10 @@ The check builds the app, starts it on port 3100 and drives Playwright's Chromiu
 - **Part B · No sideways scroll:** none of those five pages is wider than 360 px.
 
 Error boundaries, 404 and 500 pages, SEO and analytics are in the prompt but not in the check: your mentor looks at them.
+
+## Test login on the production build
+
+Run `npm run build`, then `npm start`, and log in once. If the login button does nothing, or the password appears in the address bar, your Day 6 CSP is blocking the page's own scripts. See "Test login on a live build too" in [day06.md](day06.md).
 
 ## Stuck?
 

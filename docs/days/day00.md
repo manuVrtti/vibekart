@@ -46,6 +46,21 @@ Follow [SETUP.md](../../SETUP.md) steps 1 to 9: Node.js and Git, free accounts, 
 
 In VibeKart, the `.env` file is called `.env.local`. Git ignores it, so your database URL stays on your laptop.
 
+## Folder tour
+
+Open the `vibekart` folder in your editor. You only need these for now:
+
+| Folder or file | What it is |
+|---|---|
+| `src/app` | The pages users see |
+| `src/app/api` | The server's work |
+| `prisma` | The database design |
+| `docs/days` | One page per day, with that day's task |
+| `checks` | The tests that turn red to green |
+| `.env.local` | Your private settings. Never send this file to anyone, or paste it into an AI chat |
+
+Then give your AI the learner prompt above. It explains the whole project without changing any file.
+
 ## What the check expects
 
 - `npm run check:day0` needs `npm run dev` running. It opens http://localhost:3000/health and looks for **database: connected**, then opens the home page.

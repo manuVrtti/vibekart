@@ -22,6 +22,9 @@ Learner prompt:
 ```
 This page is slow: <route>. Count how many database queries it runs and show me the EXPLAIN output for the slowest ones. Fix N+1 queries by batching or joining, add only the indexes EXPLAIN shows are needed, add cursor pagination with a maximum page size of 50, and switch to the pooled connection string. Show before and after timings.
 ```
+
+Replace `<route>` with `GET /api/products`. Then run the prompt again for `GET /api/search`.
+
 Lab steps:
 - Break it: load-test /products, count queries per page, open 300 connections until “too many connections”.
 - Fix it: use the prompt, then write two lines on when you would add a read replica.

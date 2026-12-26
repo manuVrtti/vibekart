@@ -9,7 +9,9 @@ async function main() {
   start("Day 17 · axe scan");
   const { default: AxeBuilder } = await import("@axe-core/playwright");
   const browser = await openBrowser();
-  const page = await browser.newPage({ viewport: { width: 360, height: 780 } });
+  // axe needs a page from its own context; browser.newPage() makes it stop with an error.
+  const context = await browser.newContext({ viewport: { width: 360, height: 780 } });
+  const page = await context.newPage();
   const scan = async (path: string) => {
     await page.goto(BASE_URL + path, { waitUntil: "networkidle" });
     const { violations } = await new AxeBuilder({ page }).analyze();

@@ -21,6 +21,9 @@ Hook: You give your API to a partner app. Next week you rename one field. Their 
 Learner prompt:
 ```
 Standardise this API. Every error should return { error: { code, message, requestId } } with the right status code and no stack traces. Move the current routes under /v1 without changing their response shape. Add per-API-key rate limits that return 429 with Retry-After. Generate an OpenAPI spec from the routes and point out any endpoint whose real response doesn’t match it.
+
+Only move the partner API to /api/v1. Keep the website's own routes where they are.
+Update every page that shows an error to read error.message.
 ```
 Lab steps:
 - Break it: send bad data and read the stack traces; flood with the partner key; run the field-rename migration and break the v1 client.
@@ -56,6 +59,8 @@ Partner keys (fake, in `prisma/seed.ts`): `vk_partner_3f9a1c7e5b2d4a60` ("ShopNo
 - **Errors:** bad input to `POST /api/products/abc/reviews`, `GET /api/orders/abc`, `POST /api/cart` (`productId: "abc"`, `qty: 0`) and `POST /api/addresses` (`pincode: "abc"`) each gets a 4xx answer shaped `{ "error": { "code": "...", "message": "...", "requestId": "..." } }`, with no stack trace or file path.
 - **v1 shape:** `GET /api/v1/products` with the ShopNow key returns products with exactly these fields: `category, createdAt, description, id, imageUrl, mrp, name, price, sellerId, stock, updatedAt`. Only the partner API moves to `/api/v1`; leave the routes the website uses where they are, so earlier checks keep working.
 - **Rate limit:** 150 requests at once with the Load Test key must include at least one `429` with a `Retry-After` header, while 5 normal `GET /api/products` requests at the same time all get `200`.
+
+**Not in the check: the website's error messages.** Errors used to be text and are now an object, so a page that shows one can crash with "Objects are not valid as a React child". Open `/orders/abc`: you should see a message, not a crash. Pick one fix: turn the error object into its message once, inside `api()` in `src/lib/api-client.ts`, or make every page read `error.message`. Don't do both. The login, signup and forgot-password pages don't use `api()`, so fix those separately.
 
 ## Stuck?
 

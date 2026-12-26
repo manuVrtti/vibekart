@@ -4,6 +4,8 @@ _Module 2 · Security (Days 4–6)_
 
 Check command: `npm run check:day4` (covers Part A and Part B)
 
+You can do Part A and Part B in two sittings. After Part A, the Part B items are still red. That is expected.
+
 _Storing passwords and sessions safely, then defending the login, OTP, reset and Google/GitHub flows attackers hit first._
 
 ## Part A · Passwords and sessions

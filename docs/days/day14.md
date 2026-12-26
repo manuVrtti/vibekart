@@ -4,6 +4,8 @@ _Module 4 · APIs, Background Work & Money (Days 12–14)_
 
 Check command: `npm run check:day14` (covers Part A and Part B)
 
+You can do Part A and Part B in two sittings. After Part A, the Part B items are still red. That is expected.
+
 _Calls that come to you, email that lands, and payments that are verified, refunded once and add up._
 
 ## Part A · Webhooks, real-time and email
@@ -12,7 +14,7 @@ Hook: February 2024: Gmail and Yahoo began requiring bulk senders to authenticat
 | Topic | What it does | Take care of |
 |---|---|---|
 | Webhooks | Another service calls your URL when something happens. | Respond 2xx quickly, then process in a background job. |
-| Webhook signatures | Proves the call really came from the provider. | Verify the signature and timestamp before trusting it. |
+| Webhook signatures | Proves the call really came from the provider. | Verify the signature before trusting it. Check the timestamp only if your provider signs one (Razorpay: see the note below). |
 | Webhook retries | Providers resend on failure, so duplicates arrive. | Store event IDs and process each one once. |
 | WebSockets and real-time | Pushes live updates to the browser. | Server-Sent Events are often enough. Don’t poll every second. |
 | Email deliverability (SPF, DKIM, DMARC) | DNS records that prove your emails are genuine. | Without them, OTPs land in spam. |
@@ -20,7 +22,13 @@ Hook: February 2024: Gmail and Yahoo began requiring bulk senders to authenticat
 Learner prompt:
 ```
 Secure the payment webhook: verify the provider’s signature and timestamp using the official SDK, reject anything invalid with 401, store each event ID and skip duplicates, respond 200 immediately and process the event in a background job. If I own a domain, also list the exact SPF, DKIM and DMARC DNS records I need for <domain> with <email provider>.
+
+Razorpay retries for 24 hours, so do not reject old events; use the event ID to skip duplicates.
+Show me the diff file by file.
 ```
+
+No domain? Delete the sentence that starts with "If I own a domain".
+
 Lab steps:
 - Break it: send a forged webhook; replay a real one three times.
 - Fix it: use the prompt and switch order status to Server-Sent Events.
@@ -41,6 +49,9 @@ Hook: A customer paid ₹999. The success webhook was lost. The order says “pe
 Learner prompt:
 ```
 Review our Razorpay integration. An order must be marked paid only after the server verifies the payment signature, never from the browser. Add a reconciliation job that checks pending orders against Razorpay every 10 minutes. Make refunds idempotent. Show me every place where money amounts are calculated, and switch them to integer paise instead of floating point.
+
+Keep existing API fields in rupees and add new paise fields.
+Check that the paid amount matches the order.
 ```
 Lab steps:
 - Break it (Razorpay test mode): fake a success from the browser; drop the webhook; refund twice.
@@ -74,6 +85,10 @@ Tomorrow: Day 15 · AI that doesn’t lie or leak (Prompt injection & RAG)
 | Refund twice | `npm run attack:day14-refund-twice` |
 
 These use the fake Razorpay in the mocks, which has the same URLs, shapes and signatures as Razorpay test mode. No real money moves. The email DNS script only reads public DNS records.
+
+**Don't reject old Razorpay events.** An AI often adds a rule like "reject events older than 5 minutes". Razorpay keeps retrying a failed webhook for 24 hours, so if your server was down for two hours, that rule would throw away real payments. With Razorpay, the signature and the event ID are your guards.
+
+**Webhook gets a 403?** Your Day 6 CSRF check is blocking it. Webhooks don't come from a browser, so leave this one route out of the CSRF check. Its guard is the signature.
 
 ## What the check expects
 
