@@ -29,6 +29,9 @@ Keep npm test to unit tests only, because the required CI job has no database.
 Put integration and E2E tests in separate commands and a separate job.
 Keep applyPercent in src/lib/money.ts.
 Tell me before adding any package.
+
+To match our app:
+- Keep the GitHub job named test. Use Node's built-in test runner for the unit tests.
 ```
 Lab steps:
 - Break it: push the discount bug; nothing stops it.
@@ -49,6 +52,10 @@ Learner prompt:
 Put the new checkout behind a feature flag that turns on for 10% of users, chosen consistently by user ID. Add a kill switch for the AI assistant that can be flipped from an admin setting without a deploy and takes effect within 60 seconds. Write ROLLBACK.md with the exact steps and commands to return to the previous version on <host>.
 
 Show me a test that about 10% of 1,000 user IDs get the flag.
+
+To match our app:
+- Keep isFeatureEnabled("new-checkout", userId) in src/lib/flags.ts.
+- Use the admin setting assistant_enabled, and answer 503 when the assistant is off.
 ```
 
 Replace `<host>` with `Vercel`.

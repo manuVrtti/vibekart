@@ -21,9 +21,12 @@ Hook: VibeKart’s home page takes 9 seconds with 50,000 products. The AI’s an
 Learner prompt:
 ```
 This page is slow: <route>. Count how many database queries it runs and show me the EXPLAIN output for the slowest ones. Fix N+1 queries by batching or joining, add only the indexes EXPLAIN shows are needed, add cursor pagination with a maximum page size of 50, and switch to the pooled connection string. Show before and after timings.
+
+To match our app:
+- Keep ?page= working too.
 ```
 
-Replace `<route>` with `GET /api/products`. Then run the prompt again for `GET /api/search`.
+Replace `<route>` with `GET /api/products`. Then use the search prompt in [PROMPTS.md](../../PROMPTS.md).
 
 Lab steps:
 - Break it: load-test /products, count queries per page, open 300 connections until “too many connections”.
@@ -39,6 +42,8 @@ Review questions (yes/no, shown in the day page):
 - Then ask your AI: “Explain this change to me like I’m new: what changed, why, and what could break.”
 
 Tomorrow: Day 10 · Two people, one item (Transactions & race conditions)
+
+**More prompts for this day** are in [PROMPTS.md](../../PROMPTS.md).
 
 ---
 

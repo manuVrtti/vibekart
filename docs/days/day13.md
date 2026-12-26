@@ -24,6 +24,9 @@ Place Order currently sends the email, creates the invoice and notifies the sell
 
 Add a lock so the daily digest can never run twice at once.
 Show me the diff file by file.
+
+To match our app:
+- Show failed jobs to admins at GET /api/admin/dead-letters, with the email address or order number.
 ```
 
 Replace the `<...>` part with `a Postgres-based queue`. Your Neon database is enough.
@@ -42,6 +45,8 @@ Review questions (yes/no, shown in the day page):
 - Then ask your AI: “Explain this change to me like I’m new: what changed, why, and what could break.”
 
 Tomorrow: Day 14 · Webhooks and money (Webhooks & payments)
+
+**More prompts for this day** are in [PROMPTS.md](../../PROMPTS.md).
 
 ---
 

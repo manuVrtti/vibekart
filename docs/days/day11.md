@@ -24,6 +24,10 @@ Learner prompt:
 Don’t run any destructive commands. Instead: write a step-by-step restore runbook for our database host, change order deletion to a soft delete with a deleted_at column (and filter it in every query), and switch file access to a private bucket with signed URLs that expire in 5 minutes. List every place that currently serves files publicly.
 
 Show me the diff file by file.
+
+To match our app:
+- Keep our current routes. GET /api/files/invoice/<id> checks the owner, then gives a signed link on our own app.
+- GET /api/storage/list must not show files to anyone, and the old public invoice links must stop working.
 ```
 Lab steps:
 - Break it: the check script truncates orders on your staging branch; list the public bucket; guess another user’s invoice URL.
@@ -44,9 +48,13 @@ Hook: India’s DPDP Rules were notified in November 2025 and phase in through M
 Learner prompt:
 ```
 Find every place this app logs or sends personal data: phone, email, address, OTP and IP. Add a redaction step to the logger. Add a delete-my-account flow that removes personal data and anonymises orders we must keep for tax, and an export endpoint that returns only the user’s own data as JSON. Then list exactly what personal data we collect and where it goes, so I can write an honest privacy page.
+
+To match our app:
+- Use DELETE /api/me for deleting the account and GET /api/me/export for the export.
+- Ask "Are you sure?" on the page. The DELETE route itself needs only the login, with no extra fields.
 ```
 
-The consent banner is not in this prompt. Ask for it separately.
+The consent banner is not in this prompt. Its prompt is in [PROMPTS.md](../../PROMPTS.md).
 
 Lab steps:
 - Break it: search your logs for phone numbers and OTPs; try to delete your account; watch analytics fire before consent.
@@ -64,6 +72,8 @@ Review questions (yes/no, shown in the day page):
 - Then ask your AI: “Explain this change to me like I’m new: what changed, why, and what could break.”
 
 Tomorrow: Day 12 · APIs other people can use (REST API design & rate limiting)
+
+**More prompts for this day** are in [PROMPTS.md](../../PROMPTS.md).
 
 ---
 

@@ -22,6 +22,9 @@ Hook: A midnight sale was set for 12:00 AM. It started at 5:30 AM because the se
 Learner prompt:
 ```
 Review this schema. Point out duplicated data, missing foreign keys, missing unique constraints, and time columns without a time zone. Then write migrations, each with an up and a down step, that add foreign keys with sensible ON DELETE rules, a unique index on lower(email), and convert times to timestamptz. Don’t drop any data, and explain each migration in one line.
+
+To match our app:
+- Treat the existing times as UTC when you convert them.
 ```
 Lab steps:
 - Break it: run the duplicate-signup script, delete a user and find orphaned orders, start the sale timer, save a Hindi product name.
@@ -37,6 +40,8 @@ Review questions (yes/no, shown in the day page):
 - Then ask your AI: “Explain this change to me like I’m new: what changed, why, and what could break.”
 
 Tomorrow: Day 8 · Secrets, uploads and packages (Encryption & supply-chain security)
+
+**More prompts for this day** are in [PROMPTS.md](../../PROMPTS.md).
 
 ---
 

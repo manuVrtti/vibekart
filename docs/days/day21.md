@@ -30,6 +30,8 @@ Review questions (yes/no, shown in the day page):
 - Are the failures ranked by risk?
 - Then ask your AI: “Explain this change to me like I’m new: what changed, why, and what could break.”
 
+**More prompts for this day** are in [PROMPTS.md](../../PROMPTS.md).
+
 ---
 
 ## How the capstone is scored

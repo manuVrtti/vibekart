@@ -26,6 +26,9 @@ Run a bundle analysis and list the 10 biggest dependencies with lighter alternat
 
 Don't change how any page looks.
 Test login on a production build.
+
+To match our app:
+- All JavaScript that the home page loads must add up to 200 KB or less, gzipped.
 ```
 Lab steps:
 - Break it: run Lighthouse in mobile mode; type in search and count the requests.
@@ -49,6 +52,9 @@ Review the checkout flow for accessibility: missing labels, missing alt text, bu
 
 Use real buttons and links. Don't change the design.
 Show me the diff file by file.
+
+To match our app:
+- Nothing may scroll sideways on a screen 360 pixels wide.
 ```
 Lab steps:
 - Break it: run an axe scan; try checkout by keyboard only; view the app at 360 px.

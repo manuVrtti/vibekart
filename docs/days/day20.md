@@ -26,6 +26,9 @@ Replace console.log with a structured JSON logger that adds a request ID, route,
 
 Give background jobs a request ID too.
 Show me 5 sample log lines.
+
+To match our app:
+- Every line sent to the log tool must be one JSON object with a requestId.
 ```
 
 Replace `<Sentry>` with `Sentry`.
@@ -50,6 +53,9 @@ Learner prompt:
 Add /healthz (liveness, no dependencies) and /readyz (checks the database and queue with a 2-second timeout). Draft an SLO document for availability and checkout latency with realistic targets for a small startup. Then, from this incident timeline <paste>, write a blameless postmortem: summary, impact, timeline, root cause, what went well, and action items with owners.
 
 Show me /readyz answering 503 when the database is off.
+
+To match our app:
+- When the database is off, /readyz answers 503 within 3 seconds and /healthz still answers 200.
 ```
 
 Use it in two parts: health checks and the SLO first, then the postmortem after the drill. Replace `<paste>` with your own real timeline.

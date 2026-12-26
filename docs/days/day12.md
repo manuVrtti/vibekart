@@ -24,6 +24,9 @@ Standardise this API. Every error should return { error: { code, message, reques
 
 Only move the partner API to /api/v1. Keep the website's own routes where they are.
 Update every page that shows an error to read error.message.
+
+To match our app:
+- Allow 60 requests a minute for each key, and count them in the database. The partner list becomes GET /api/v1/products.
 ```
 Lab steps:
 - Break it: send bad data and read the stack traces; flood with the partner key; run the field-rename migration and break the v1 client.

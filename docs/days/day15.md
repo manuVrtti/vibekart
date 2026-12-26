@@ -23,6 +23,9 @@ Harden our shopping assistant. Write a system prompt that limits it to product a
 
 Put each policy in the prompt as [slug] text.
 Show me the diff file by file.
+
+To match our app:
+- If an answer contains a coupon code or text from the system prompt, send a short, friendly refusal instead, not an error.
 ```
 Lab steps:
 - Break it: run the injection suite (direct, and hidden inside a product review); ask policy questions it gets wrong; inspect what is sent to the provider.
@@ -38,6 +41,8 @@ Review questions (yes/no, shown in the day page):
 - Then ask your AI: “Explain this change to me like I’m new: what changed, why, and what could break.”
 
 Tomorrow: Day 16 · AI that doesn’t bankrupt you (AI cost control)
+
+**More prompts for this day** are in [PROMPTS.md](../../PROMPTS.md).
 
 ---
 

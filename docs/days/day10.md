@@ -22,6 +22,9 @@ Make checkout safe under concurrency. Wrap the stock check, stock decrement and 
 
 If the payment provider fails, leave no order and put the stock back.
 Make the checkout page send one key per checkout and disable the button after the first tap.
+
+To match our app:
+- The same key from two different users must never clash.
 ```
 Lab steps:
 - Break it: run the 500-buyers script and the triple-submit script.

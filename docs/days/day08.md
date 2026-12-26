@@ -26,6 +26,10 @@ Make this app redirect all HTTP to HTTPS and send an HSTS header. Encrypt the PA
 First list every column that contains a PAN, including GSTIN.
 Never print the key.
 Show me the diff file by file.
+
+To match our app:
+- Redirect only when the x-forwarded-proto header says http, and never on localhost. Do this in development mode too.
+- An admin refund must add one row to audit_log.
 ```
 Lab steps:
 - Break it: load VibeKart over plain HTTP; read PAN numbers in a sample dump; rotate the database password the naive way and watch requests fail.
@@ -48,9 +52,12 @@ Learner prompt:
 Check every package in package.json: does it exist on the npm registry, how many weekly downloads does it have, when was it last updated, and does it have known vulnerabilities? Flag anything suspicious and don’t install anything new. Then add upload limits: 5 MB max, images only (checked by file content), re-encode images, private storage. Block private and internal IP addresses in the fetch-by-URL feature.
 
 Show me the diff file by file.
+
+To match our app:
+- Answer 413 for a file over 5 MB before you read all of it. Reject SVG files. Don't follow redirects when you fetch a link.
 ```
 
-Turnstile is not in this prompt. Ask for it separately.
+Turnstile is not in this prompt. Its prompt is in [PROMPTS.md](../../PROMPTS.md).
 
 Lab steps:
 - Break it: upload a 200 MB file and an SVG with a script; point fetch-by-URL at an internal address; find the planted fake package; run the bot script.
@@ -68,6 +75,8 @@ Review questions (yes/no, shown in the day page):
 - Then ask your AI: “Explain this change to me like I’m new: what changed, why, and what could break.”
 
 Tomorrow: Day 9 · Fast queries (Indexing & query performance)
+
+**More prompts for this day** are in [PROMPTS.md](../../PROMPTS.md).
 
 ---
 

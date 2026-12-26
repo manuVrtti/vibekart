@@ -24,6 +24,9 @@ Add cost controls to every LLM call: log input and output tokens and cost per re
 Include the review summary button.
 Keep the total time for one answer under 20 seconds.
 Put the prompt version in the cache key.
+
+To match our app:
+- Count each message in one atomic step before the AI call. Keep every AI request under 4,000 input tokens.
 ```
 
 Replace `<smaller model>` with `vibe-small`.

@@ -38,6 +38,8 @@ Review questions (yes/no, shown in the day page):
 
 Tomorrow: Day 3 · Debug like an engineer (Debugging)
 
+**More prompts for this day** are in [PROMPTS.md](../../PROMPTS.md).
+
 ---
 
 ## Diff review checklist

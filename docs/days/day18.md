@@ -25,6 +25,9 @@ Learner prompt:
 Profile <route> under load and show me where the time goes. Cache product reads in <Redis or in-memory> with a 5-minute TTL, and invalidate the cache whenever a product is updated. Look for memory leaks: global collections that only grow, intervals or listeners that are never cleared. Use the load script (npm run load) to send 200 users at once to <route>, and show me the before and after results.
 
 Never use the cache to decide stock at checkout.
+
+To match our app:
+- After a price change, GET /api/products/<id> must show the new price within 5 seconds.
 ```
 
 Replace `<route>` with `GET /api/products/1`, and `<Redis or in-memory>` with `in-memory for now`.
@@ -50,6 +53,9 @@ Learner prompt:
 Make this app safe to run on several instances. Find everything stored in server memory or on local disk (sessions, uploads, caches, rate-limit counters) and move it to <Redis, object storage or the database>. Add a SIGTERM handler that stops accepting new requests, finishes in-flight ones within 25 seconds, then exits. Then I’ll test it with npm run two-servers, which runs two copies of the app behind a simple load balancer.
 
 Keep the limits and cache times the same.
+
+To match our app:
+- In src/instrumentation.ts, remove the line that stops the server at once. Next.js already finishes running requests.
 ```
 
 Replace `<Redis, object storage or the database>` with `the database`, or with `Upstash Redis` if you made a free account.

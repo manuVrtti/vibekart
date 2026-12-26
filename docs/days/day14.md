@@ -25,6 +25,10 @@ Secure the payment webhook: verify the provider’s signature and timestamp usin
 
 Razorpay retries for 24 hours, so do not reject old events; use the event ID to skip duplicates.
 Show me the diff file by file.
+
+To match our app:
+- Check the signature on the raw request body, before you parse the JSON.
+- After a real webhook, the order must show as paid within 15 seconds.
 ```
 
 No domain? Delete the sentence that starts with "If I own a domain".
@@ -52,6 +56,10 @@ Review our Razorpay integration. An order must be marked paid only after the ser
 
 Keep existing API fields in rupees and add new paise fields.
 Check that the paid amount matches the order.
+
+To match our app:
+- Build the reconciliation job in our existing route, POST /api/cron/reconcile, protected by CRON_SECRET.
+- Each run checks every pending order, including one made a moment ago.
 ```
 Lab steps:
 - Break it (Razorpay test mode): fake a success from the browser; drop the webhook; refund twice.
@@ -70,6 +78,8 @@ Review questions (yes/no, shown in the day page):
 - Then ask your AI: “Explain this change to me like I’m new: what changed, why, and what could break.”
 
 Tomorrow: Day 15 · AI that doesn’t lie or leak (Prompt injection & RAG)
+
+**More prompts for this day** are in [PROMPTS.md](../../PROMPTS.md).
 
 ---
 

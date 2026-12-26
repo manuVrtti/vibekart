@@ -126,7 +126,7 @@ Do this on Day 1, after you have moved the secrets to the server. Create a free 
 5. Open the live URL and check that the home page and a product page load. **Check the live site after every deploy.**
 6. Copy the live URL into `.env.local` as `DEPLOY_URL=https://<your-app>.vercel.app`. The Day 1 check opens it.
 
-The live site has no mock services: they run only on your laptop. On the live site you can browse, search and log in. Checkout, emails, the assistant and Google/GitHub login work on your laptop (`npm run dev` + `npm run mocks`). That's expected. Show those parts from your laptop in your demo.
+The live site has no mock services: they run only on your laptop. On the live site you can browse, search and log in. Checkout, emails, the assistant and Google/GitHub login work on your laptop (`npm run dev` + `npm run mocks`). That's expected. (The optional Day 4 bonus connects real Google login, which also works live.) Show those parts from your laptop in your demo.
 
 **When a later day adds a migration**, run it on the `live` branch too, **before** you deploy the new code. `npm run db:migrate` uses `DIRECT_URL`, and a value you set in the terminal wins over `.env.local`:
 

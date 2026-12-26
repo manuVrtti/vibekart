@@ -25,6 +25,11 @@ Learner prompt:
 Find every place this app takes user input: body, query, params, headers and files. Add a server-side schema for each one with types, lengths and allowed values. Replace any SQL built from strings with parameterised queries, any shell call that uses user input with a library call, and any user-controlled file path with an allowlist. On updates, accept only the fields I list. Show me each change.
 
 The only fields a user may update in their profile are name and phone.
+
+To match our app:
+- Answer 400 for anything that doesn't fit. Don't quietly clean it or ignore it.
+- This includes SQL text in the search box, and an uploaded file whose name has characters other than letters, numbers, spaces, dots, dashes, underscores and brackets.
+- Still allow letters from every language, such as Hindi.
 ```
 Lab steps:
 - Break it: SQL injection in search, ../ in the download link, a ; in the image filename, role: admin in the profile update.
@@ -49,6 +54,10 @@ Harden this app against browser attacks. Make sure no user content is rendered a
 
 Make every page render fresh on each visit, so the CSP nonce also works in the production build.
 Show me the diff file by file.
+
+To match our app:
+- Compare the Origin header with our own address on every request that changes data, and answer 403 for other sites.
+- Send all the security headers on my laptop too, not only in production.
 ```
 
 Replace `<my domains>` with `http://localhost:3000` and your Vercel URL.
