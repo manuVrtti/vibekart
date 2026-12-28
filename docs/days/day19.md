@@ -32,6 +32,7 @@ Tell me before adding any package.
 
 To match our app:
 - Keep the GitHub job named test. Use Node's built-in test runner for the unit tests.
+- Write the full checkout test with the package @playwright/test. You may add this one package.
 ```
 Lab steps:
 - Break it: push the discount bug; nothing stops it.
@@ -56,6 +57,7 @@ Show me a test that about 10% of 1,000 user IDs get the flag.
 To match our app:
 - Keep isFeatureEnabled("new-checkout", userId) in src/lib/flags.ts.
 - Use the admin setting assistant_enabled, and answer 503 when the assistant is off.
+- Save ROLLBACK.md in the project folder with these headings: Steps, Commands and Verify. Put the commands in a code block, and leave nothing in angle brackets for me to fill in.
 ```
 
 Replace `<host>` with `Vercel`.

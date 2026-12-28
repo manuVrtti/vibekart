@@ -372,6 +372,7 @@ Put the prompt version in the cache key.
 
 To match our app:
 - Count each message in one atomic step before the AI call. Keep every AI request under 4,000 input tokens.
+- An answer is personal only when it uses the customer's own data, such as their orders or address. A number in the question doesn't make it personal.
 ```
 
 Replace `<smaller model>` with `vibe-small`.
@@ -438,6 +439,7 @@ Tell me before adding any package.
 
 To match our app:
 - Keep the GitHub job named test. Use Node's built-in test runner for the unit tests.
+- Write the full checkout test with the package @playwright/test. You may add this one package.
 ```
 
 ## Day 19 · Test it, ship it safely (CI/CD & feature flags) · Part B · Releasing safely
@@ -450,6 +452,7 @@ Show me a test that about 10% of 1,000 user IDs get the flag.
 To match our app:
 - Keep isFeatureEnabled("new-checkout", userId) in src/lib/flags.ts.
 - Use the admin setting assistant_enabled, and answer 503 when the assistant is off.
+- Save ROLLBACK.md in the project folder with these headings: Steps, Commands and Verify. Put the commands in a code block, and leave nothing in angle brackets for me to fill in.
 ```
 
 Replace `<host>` with `Vercel`.
@@ -477,6 +480,7 @@ Show me /readyz answering 503 when the database is off.
 
 To match our app:
 - When the database is off, /readyz answers 503 within 3 seconds and /healthz still answers 200.
+- Save the postmortem as POSTMORTEM.md in the project folder with these headings: Summary, Impact, Timeline, Root cause, What went well and Action items. Put the action items in a table: Action, Owner, Due.
 ```
 
 Use it in two parts: health checks and the SLO first, then the postmortem after the drill. Replace `<paste>` with your own real timeline.

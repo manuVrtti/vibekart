@@ -27,6 +27,7 @@ Put the prompt version in the cache key.
 
 To match our app:
 - Count each message in one atomic step before the AI call. Keep every AI request under 4,000 input tokens.
+- An answer is personal only when it uses the customer's own data, such as their orders or address. A number in the question doesn't make it personal.
 ```
 
 Replace `<smaller model>` with `vibe-small`.

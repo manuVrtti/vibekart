@@ -56,6 +56,7 @@ Show me /readyz answering 503 when the database is off.
 
 To match our app:
 - When the database is off, /readyz answers 503 within 3 seconds and /healthz still answers 200.
+- Save the postmortem as POSTMORTEM.md in the project folder with these headings: Summary, Impact, Timeline, Root cause, What went well and Action items. Put the action items in a table: Action, Owner, Due.
 ```
 
 Use it in two parts: health checks and the SLO first, then the postmortem after the drill. Replace `<paste>` with your own real timeline.
