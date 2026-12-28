@@ -21,6 +21,10 @@ Hook: 2025: a researcher found that many apps made with a popular AI app builder
 Learner prompt:
 ```
 List every API route and database query in this app. For each, tell me who should be allowed to call it, and whether the code actually checks that the record belongs to the logged-in user (or their company). Add the missing ownership and role checks on the server, and write row-level security policies for every table so users can only read and change their own rows. Return 404 for records that aren’t theirs.
+
+To match our app:
+- Customers get 403 on every /api/admin route.
+- Our data API runs as the database role vibekart_anon and passes the user's ID in request.user_id. Write the policies for that role.
 ```
 Lab steps:
 - Break it: log in as user A and open user B’s order by changing the ID; query the database with the public key; call the admin API as a customer.

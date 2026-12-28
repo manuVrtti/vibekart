@@ -37,6 +37,8 @@ Review questions (yes/no, shown in the day page):
 
 Tomorrow: Day 4 · Logins attackers love (Authentication & social login)
 
+**More prompts for this day** are in [PROMPTS.md](../../PROMPTS.md).
+
 ---
 
 ## What the check expects

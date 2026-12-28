@@ -30,7 +30,7 @@ const check: DayCheck = {
       hint: "Run npm run attack:day11-truncate-staging, restore staging to a moment before the wipe into a new Neon branch, and put its URL in RESTORED_DATABASE_URL.",
       async run() {
         const restored = process.env.RESTORED_DATABASE_URL;
-        if (!process.env.STAGING_DATABASE_URL || !restored) return fail("Set STAGING_DATABASE_URL and RESTORED_DATABASE_URL in .env.local (see SETUP.md).");
+        if (!process.env.STAGING_DATABASE_URL || !restored) return fail("Set STAGING_DATABASE_URL and RESTORED_DATABASE_URL in .env.local (see docs/days/day11.md).");
         if (!fs.existsSync(SNAPSHOT_FILE)) return fail("No snapshot yet. Run npm run attack:day11-truncate-staging first.");
         const snapshot = JSON.parse(fs.readFileSync(SNAPSHOT_FILE, "utf8"));
         const client = new pg.Client({ connectionString: restored });

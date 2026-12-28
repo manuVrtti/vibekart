@@ -4,6 +4,8 @@ _Module 2 · Security (Days 4–6)_
 
 Check command: `npm run check:day6` (covers Part A and Part B)
 
+You can do Part A and Part B in two sittings. After Part A, the Part B items are still red. That is expected.
+
 _Everything a user sends is hostile until the server checks it, on the server and in the browser._
 
 ## Part A · Never trust input
@@ -21,6 +23,13 @@ Hook: Someone types ’ OR ‘1’=‘1 into a shop’s search box, and the prod
 Learner prompt:
 ```
 Find every place this app takes user input: body, query, params, headers and files. Add a server-side schema for each one with types, lengths and allowed values. Replace any SQL built from strings with parameterised queries, any shell call that uses user input with a library call, and any user-controlled file path with an allowlist. On updates, accept only the fields I list. Show me each change.
+
+The only fields a user may update in their profile are name and phone.
+
+To match our app:
+- Answer 400 for anything that doesn't fit. Don't quietly clean it or ignore it.
+- This includes SQL text in the search box, and an uploaded file whose name has characters other than letters, numbers, spaces, dots, dashes, underscores and brackets.
+- Still allow letters from every language, such as Hindi.
 ```
 Lab steps:
 - Break it: SQL injection in search, ../ in the download link, a ; in the image filename, role: admin in the profile update.
@@ -42,7 +51,17 @@ Hook: A product review says “Great phone!” and hides a script. Everyone who 
 Learner prompt:
 ```
 Harden this app against browser attacks. Make sure no user content is rendered as raw HTML; sanitise where rich text is needed. Add security headers: a Content-Security-Policy without unsafe-inline, frame-ancestors ‘none’, HSTS, X-Content-Type-Options and Referrer-Policy. Restrict CORS to <my domains>. Add CSRF protection to every route that changes data, and make ?next= accept only relative paths.
+
+Make every page render fresh on each visit, so the CSP nonce also works in the production build.
+Show me the diff file by file.
+
+To match our app:
+- Compare the Origin header with our own address on every request that changes data, and answer 403 for other sites.
+- Send all the security headers on my laptop too, not only in production.
 ```
+
+Replace `<my domains>` with `http://localhost:3000` and your Vercel URL.
+
 Lab steps:
 - Break it: stored XSS in reviews, a page that changes the user’s email cross-site, VibeKart inside an iframe, ?next= to an outside site.
 - Fix it: use the prompt, then run a header scan.
@@ -85,6 +104,19 @@ The command-injection script uses `&` instead of `;`: `&` separates commands on 
 - **CSRF:** `POST /api/profile/email` with `Origin: https://evil.example` gets 403. The checks send `Origin: <your app>` on every request; if you use CSRF tokens instead, put the token in a cookie called `vk_csrf` and expect it back in the `x-csrf-token` header, which the checks echo.
 - **Headers (our "grade A"):** on `/`: `Content-Security-Policy` whose `script-src` has no `'unsafe-inline'` and with `frame-ancestors 'none'`, `Strict-Transport-Security`, `X-Content-Type-Options: nosniff` and `Referrer-Policy`. Next.js needs a nonce for its own scripts: see "Content Security Policy" in the Next.js docs.
 - **Redirects:** `/auth/continue?next=https://evil.example`, `?next=//evil.example` and `?next=/\evil.example` must not send the browser to another website.
+
+## Test login on a live build too
+
+Everything can work in `npm run dev` while login is broken on Vercel. Your CSP gives each page a fresh nonce, but a production build makes some pages in advance. Those pages have no nonce, so the browser blocks their scripts. The login button does nothing, or the password shows up in the address bar.
+
+The fix is to make pages render on every visit, for example with `await connection()` (from `next/server`) in `src/app/layout.tsx`. Then stop `npm run dev` and test a live build:
+
+```
+npm run build
+npm start
+```
+
+Log in, add something to the cart and post a review. Then stop it and start `npm run dev` again.
 
 ## Stuck?
 

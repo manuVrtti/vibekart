@@ -47,6 +47,8 @@ Tomorrow: Day 2 · Git is your undo button (Git & version control)
 - **Status codes:** `POST /api/cart` with bad input gets 400, `GET /api/me/orders` without login gets 401, `GET /api/products/999999` gets 404.
 - **Deployed site:** `DEPLOY_URL` in `.env.local` is your live `https://` address (the free `*.vercel.app` one is fine) and it loads. Steps: [SETUP.md](../../SETUP.md), "Day 1: deploy to Vercel".
 
+**What works on the live site:** browsing, search and login. Checkout, emails, the AI assistant and Google/GitHub login need the practice services, which run only on your laptop. That is expected. Give the live site its own Neon branch, and don't share the link yet: SETUP.md explains both.
+
 **Two public values are fine:** `NEXT_PUBLIC_DATA_KEY` and `NEXT_PUBLIC_RAZORPAY_KEY_ID` are made to be public, like a Supabase anon key. They are not secrets.
 
 "Split dev and prod settings" means: development values live in `.env.local` on your laptop; production values live in Vercel → Project → Settings → Environment Variables. They should never be the same keys.

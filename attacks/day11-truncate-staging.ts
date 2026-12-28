@@ -20,7 +20,7 @@ async function main() {
   start("Day 11 · Wipe the staging orders table");
   const staging = process.env.STAGING_DATABASE_URL;
   if (!staging) {
-    console.log("STAGING_DATABASE_URL is not set in .env.local. Create a Neon branch called staging first (SETUP.md, step 4).");
+    console.log("STAGING_DATABASE_URL is not set in .env.local. Create a fresh Neon branch called staging first (docs/days/day11.md, \"Before you start\").");
     process.exit(1);
   }
   for (const other of [process.env.DATABASE_URL, process.env.DIRECT_URL, process.env.RESTORED_DATABASE_URL]) {
@@ -40,8 +40,8 @@ async function main() {
   const after = await client.query("SELECT count(*)::int AS count FROM orders");
   await client.end();
   console.log(`Staging now has ${after.rows[0].count} orders. Oops.`);
-  console.log("\nNow restore: in Neon, restore the staging branch to a moment BEFORE " + snapshot.takenAt);
-  console.log("into a new branch, put its connection string in RESTORED_DATABASE_URL, and run npm run check:day11.");
+  console.log("\nNow restore: in Neon, make a new branch with staging as the parent, from a moment BEFORE " + snapshot.takenAt);
+  console.log("Put its connection string in RESTORED_DATABASE_URL, and run npm run check:day11.");
   process.exit(0);
 }
 
